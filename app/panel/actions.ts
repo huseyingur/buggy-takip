@@ -1,0 +1,98 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireRole } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+
+export type PanelState = { error?: string; ok?: string; stamp?: number } | undefined;
+
+// Uyarıyı "çözüldü" olarak işaretler.
+export async function resolveAlert(formData: FormData): Promise<void> {
+  const me = await requireRole(["admin", "supervisor"]);
+  const id = String(formData.get("alert_id") ?? "");
+  if (!id) return;
+
+  const supabase = await createClient();
+  await supabase
+    .from("alerts")
+    .update({ resolved_at: new Date().toISOString(), resolved_by: me.id })
+    .eq("id", id);
+
+  revalidatePath("/panel");
+}
+
+// Buggy'yi şarjdan çıkarılmış olarak işaretler.
+export async function stopCharging(formData: FormData): Promise<void> {
+  await requireRole(["admin", "supervisor"]);
+  const buggyId = String(formData.get("buggy_id") ?? "");
+  if (!buggyId) return;
+
+  const supabase = await createClient();
+  await supabase.rpc("stop_charging", { p_buggy_id: buggyId });
+
+  revalidatePath("/panel");
+}
+
+// Arıza/kaza kaydının durumunu değiştirir (açık / serviste / kapandı).
+export async function setIncidentStatus(formData: FormData): Promise<void> {
+  await requireRole(["admin", "supervisor"]);
+  const id = String(formData.get("incident_id") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (!id || !["acik", "serviste", "kapandi"].includes(status)) return;
+
+  const supabase = await createClient();
+  await supabase.from("incidents").update({ status }).eq("id", id);
+
+  revalidatePath("/panel");
+  revalidatePath("/panel/ariza");
+}
+
+// "1.250,50" veya "1250.50" biçimindeki tutarı sayıya çevirir.
+function parseAmount(raw: string): number | null {
+  let s = raw.trim().replace(/\s/g, "");
+  if (!s) return null;
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
+  const n = Number(s);
+  return Number.isFinite(n) && n <= 10_000_000 ? n : null;
+}
+
+// Arıza/kaza kaydına masraf ekler.
+export async function addExpense(
+  incidentId: string,
+  _prev: PanelState,
+  formData: FormData,
+): Promise<PanelState> {
+  const me = await requireRole(["admin", "supervisor"]);
+
+  const amount = parseAmount(String(formData.get("amount") ?? ""));
+  const description = String(formData.get("description") ?? "").trim();
+  const date = String(formData.get("expense_date") ?? "");
+
+  if (amount === null) return { error: "Tutarı rakamla girin (örn. 1250 veya 1.250,50)." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: "Tarih seçin." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("expenses").insert({
+    incident_id: incidentId,
+    amount,
+    description: description || null,
+    expense_date: date,
+    created_by: me.id,
+  });
+  if (error) return { error: `Masraf eklenemedi: ${error.message}` };
+
+  revalidatePath("/panel/ariza");
+  return { ok: "Masraf eklendi.", stamp: Date.now() };
+}
+
+export async function deleteExpense(formData: FormData): Promise<void> {
+  await requireRole(["admin", "supervisor"]);
+  const id = String(formData.get("expense_id") ?? "");
+  if (!id) return;
+
+  const supabase = await createClient();
+  await supabase.from("expenses").delete().eq("id", id);
+
+  revalidatePath("/panel/ariza");
+}

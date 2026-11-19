@@ -1,0 +1,192 @@
+"use client";
+
+import { useActionState } from "react";
+import { CHECKLIST } from "@/lib/checklist";
+import {
+  endTrip,
+  reportIncident,
+  startTrip,
+  type FormState,
+} from "./actions";
+
+const inputClass =
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-base outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200";
+const buttonClass =
+  "w-full rounded-lg px-4 py-3 text-base font-semibold text-white disabled:opacity-60";
+
+function ErrorBox({ state }: { state: FormState }) {
+  if (!state?.error) return null;
+  return (
+    <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+      {state.error}
+    </p>
+  );
+}
+
+export function StartTripForm({ buggyId }: { buggyId: string }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(
+    startTrip.bind(null, buggyId),
+    undefined,
+  );
+
+  return (
+    <form action={action} className="space-y-4">
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label htmlFor="km" className="mb-1 block text-sm font-medium">
+            Başlangıç km
+          </label>
+          <input id="km" name="km" required inputMode="numeric" pattern="[0-9]*" className={inputClass} />
+        </div>
+        <div>
+          <label htmlFor="sarj" className="mb-1 block text-sm font-medium">
+            Şarj yüzdesi (%)
+          </label>
+          <input id="sarj" name="sarj" required inputMode="numeric" pattern="[0-9]*" maxLength={3} className={inputClass} />
+        </div>
+      </div>
+
+      <fieldset className="space-y-2 rounded-xl border border-slate-200 bg-white p-3">
+        <legend className="px-1 text-sm font-semibold">Kontrol listesi</legend>
+        {CHECKLIST.map((item) => (
+          <label key={item.key} className="flex items-start gap-3 py-1.5">
+            <input type="checkbox" name={`k_${item.key}`} className="mt-1 h-5 w-5 shrink-0" />
+            <span className="text-base">{item.label}</span>
+          </label>
+        ))}
+        <p className="pt-1 text-xs text-slate-500">
+          Bir madde uygun değilse buggy&apos;yi almayın, arıza bildirin.
+        </p>
+      </fieldset>
+
+      <ErrorBox state={state} />
+
+      <button type="submit" disabled={pending} className={`${buttonClass} bg-sky-700 hover:bg-sky-800`}>
+        {pending ? "Kaydediliyor..." : "Buggy'yi al"}
+      </button>
+    </form>
+  );
+}
+
+export function EndTripForm({ tripId, startKm }: { tripId: string; startKm: number }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(
+    endTrip.bind(null, tripId),
+    undefined,
+  );
+
+  return (
+    <form action={action} className="space-y-4">
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label htmlFor="km" className="mb-1 block text-sm font-medium">
+            Bitiş km
+          </label>
+          <input id="km" name="km" required inputMode="numeric" pattern="[0-9]*" placeholder={`en az ${startKm}`} className={inputClass} />
+        </div>
+        <div>
+          <label htmlFor="sarj" className="mb-1 block text-sm font-medium">
+            Şarj yüzdesi (%)
+          </label>
+          <input id="sarj" name="sarj" required inputMode="numeric" pattern="[0-9]*" maxLength={3} className={inputClass} />
+        </div>
+      </div>
+
+      <fieldset className="rounded-xl border border-slate-200 bg-white p-3">
+        <legend className="px-1 text-sm font-semibold">Buggy şarja takıldı mı?</legend>
+        <div className="grid grid-cols-2 gap-3 pt-1">
+          <label className="flex items-center justify-center gap-2 rounded-lg border border-slate-300 py-3 text-base has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+            <input type="radio" name="sarjda" value="evet" required />
+            Evet, şarjda
+          </label>
+          <label className="flex items-center justify-center gap-2 rounded-lg border border-slate-300 py-3 text-base has-[:checked]:border-slate-600 has-[:checked]:bg-slate-100">
+            <input type="radio" name="sarjda" value="hayir" required />
+            Hayır
+          </label>
+        </div>
+      </fieldset>
+
+      <div>
+        <label htmlFor="notes" className="mb-1 block text-sm font-medium">
+          Not (isteğe bağlı)
+        </label>
+        <textarea id="notes" name="notes" rows={2} className={inputClass} />
+      </div>
+
+      <ErrorBox state={state} />
+
+      <button type="submit" disabled={pending} className={`${buttonClass} bg-emerald-700 hover:bg-emerald-800`}>
+        {pending ? "Kaydediliyor..." : "Buggy'yi bırak"}
+      </button>
+    </form>
+  );
+}
+
+export function IncidentForm({
+  buggies,
+  defaultBuggyId,
+}: {
+  buggies: { id: string; code: string }[];
+  defaultBuggyId?: string;
+}) {
+  const [state, action, pending] = useActionState<FormState, FormData>(
+    reportIncident,
+    undefined,
+  );
+
+  return (
+    <form action={action} className="space-y-4">
+      <div>
+        <label htmlFor="buggy_id" className="mb-1 block text-sm font-medium">
+          Buggy
+        </label>
+        <select id="buggy_id" name="buggy_id" required defaultValue={defaultBuggyId ?? ""} className={inputClass}>
+          <option value="" disabled>
+            Seçin
+          </option>
+          {buggies.map((b) => (
+            <option key={b.id} value={b.id}>
+              {b.code}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <fieldset className="rounded-xl border border-slate-200 bg-white p-3">
+        <legend className="px-1 text-sm font-semibold">Ne oldu?</legend>
+        <div className="grid grid-cols-2 gap-3 pt-1">
+          <label className="flex items-center justify-center gap-2 rounded-lg border border-slate-300 py-3 text-base has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50">
+            <input type="radio" name="type" value="ariza" required />
+            Arıza
+          </label>
+          <label className="flex items-center justify-center gap-2 rounded-lg border border-slate-300 py-3 text-base has-[:checked]:border-red-600 has-[:checked]:bg-red-50">
+            <input type="radio" name="type" value="kaza" required />
+            Kaza
+          </label>
+        </div>
+      </fieldset>
+
+      <div>
+        <label htmlFor="description" className="mb-1 block text-sm font-medium">
+          Açıklama
+        </label>
+        <textarea id="description" name="description" rows={4} required className={inputClass} placeholder="Ne oldu, nerede oldu?" />
+      </div>
+
+      <label className="flex items-start gap-3">
+        <input type="checkbox" name="unusable" defaultChecked className="mt-1 h-5 w-5 shrink-0" />
+        <span className="text-base">
+          Buggy kullanılamaz durumda
+          <span className="block text-xs text-slate-500">
+            İşaretliyse buggy &quot;arızalı&quot; sayılır ve başka şoför alamaz.
+          </span>
+        </span>
+      </label>
+
+      <ErrorBox state={state} />
+
+      <button type="submit" disabled={pending} className={`${buttonClass} bg-red-700 hover:bg-red-800`}>
+        {pending ? "Gönderiliyor..." : "Bildir"}
+      </button>
+    </form>
+  );
+}

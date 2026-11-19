@@ -1,0 +1,116 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireRole } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export type ActionState = { ok?: string; error?: string } | undefined;
+
+const USERNAME_RE = /^[a-z0-9._-]{3,30}$/;
+
+function validateSecret(role: string, secret: string): string | null {
+  if (role === "driver") {
+    return /^\d{6}$/.test(secret) ? null : "Şoför PIN'i tam 6 haneli rakam olmalı.";
+  }
+  return secret.length >= 8 ? null : "Şifre en az 8 karakter olmalı.";
+}
+
+// Yeni şoför veya supervisor oluşturur (yalnızca admin).
+export async function createUser(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await requireRole(["admin"]);
+
+  const username = String(formData.get("username") ?? "").trim().toLowerCase();
+  const fullName = String(formData.get("full_name") ?? "").trim();
+  const role = String(formData.get("role") ?? "");
+  const secret = String(formData.get("secret") ?? "");
+
+  if (!USERNAME_RE.test(username)) {
+    return {
+      error:
+        "Kullanıcı adı 3-30 karakter olmalı; yalnızca küçük harf (a-z), rakam, nokta, tire ve alt çizgi kullanılabilir.",
+    };
+  }
+  if (!fullName) return { error: "Ad soyad gerekli." };
+  if (role !== "driver" && role !== "supervisor") {
+    return { error: "Geçersiz rol." };
+  }
+  const secretError = validateSecret(role, secret);
+  if (secretError) return { error: secretError };
+
+  const admin = createAdminClient();
+  const { error } = await admin.auth.admin.createUser({
+    email: `${username}@buggy.local`,
+    password: secret,
+    email_confirm: true,
+    user_metadata: { username, full_name: fullName },
+    app_metadata: { role },
+  });
+
+  if (error) {
+    if (/already|registered|exists|Database error/i.test(error.message)) {
+      return { error: "Bu kullanıcı adı zaten kullanılıyor." };
+    }
+    return { error: `Kullanıcı oluşturulamadı: ${error.message}` };
+  }
+
+  revalidatePath("/panel/kullanicilar");
+  return { ok: `${fullName} oluşturuldu. Kullanıcı adı: ${username}` };
+}
+
+// Hedef kullanıcı admin olmamalı (adminler bu ekrandan değiştirilemez).
+async function getEditableTarget(userId: string) {
+  const admin = createAdminClient();
+  const { data } = await admin
+    .from("profiles")
+    .select("id, role")
+    .eq("id", userId)
+    .single();
+  if (!data || data.role === "admin") return null;
+  return { admin, role: data.role as string };
+}
+
+// PIN / şifre sıfırlar (yalnızca admin).
+export async function resetSecret(
+  userId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await requireRole(["admin"]);
+
+  const secret = String(formData.get("secret") ?? "");
+  const target = await getEditableTarget(userId);
+  if (!target) return { error: "Kullanıcı bulunamadı veya düzenlenemez." };
+
+  const secretError = validateSecret(target.role, secret);
+  if (secretError) return { error: secretError };
+
+  const { error } = await target.admin.auth.admin.updateUserById(userId, {
+    password: secret,
+  });
+  if (error) return { error: `Güncellenemedi: ${error.message}` };
+
+  return { ok: "PIN/şifre güncellendi." };
+}
+
+// Kullanıcıyı pasif yapar / yeniden aktif eder (yalnızca admin).
+export async function setActive(formData: FormData): Promise<void> {
+  const me = await requireRole(["admin"]);
+
+  const userId = String(formData.get("user_id") ?? "");
+  const active = String(formData.get("active") ?? "") === "true";
+  if (!userId || userId === me.id) return;
+
+  const target = await getEditableTarget(userId);
+  if (!target) return;
+
+  // Pasif kullanıcı giriş yapamasın diye Auth tarafında da engellenir.
+  await target.admin.auth.admin.updateUserById(userId, {
+    ban_duration: active ? "none" : "876000h",
+  });
+  await target.admin.from("profiles").update({ is_active: active }).eq("id", userId);
+
+  revalidatePath("/panel/kullanicilar");
+}
