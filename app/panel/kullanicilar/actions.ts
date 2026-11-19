@@ -41,7 +41,7 @@ export async function createUser(
   if (secretError) return { error: secretError };
 
   const admin = createAdminClient();
-  const { error } = await admin.auth.admin.createUser({
+  const { data: created, error } = await admin.auth.admin.createUser({
     email: `${username}@buggy.local`,
     password: secret,
     email_confirm: true,
@@ -49,11 +49,25 @@ export async function createUser(
     app_metadata: { role },
   });
 
-  if (error) {
-    if (/already|registered|exists|Database error/i.test(error.message)) {
+  if (error || !created.user) {
+    const message = error?.message ?? "bilinmeyen hata";
+    if (/already|registered|exists|Database error/i.test(message)) {
       return { error: "Bu kullanıcı adı zaten kullanılıyor." };
     }
-    return { error: `Kullanıcı oluşturulamadı: ${error.message}` };
+    return { error: `Kullanıcı oluşturulamadı: ${message}` };
+  }
+
+  // Supabase app_metadata'yı kayıttan SONRA yazabildiği için veritabanı tetikleyicisi
+  // rolü göremez ve "driver" atar. Rolü bu yüzden profil tablosuna açıkça yazıyoruz.
+  const { error: roleError } = await admin
+    .from("profiles")
+    .update({ role })
+    .eq("id", created.user.id);
+
+  if (roleError) {
+    // Yanlış rolle kullanıcı kalmasın: oluşturulan hesabı geri al.
+    await admin.auth.admin.deleteUser(created.user.id);
+    return { error: `Rol atanamadı, kullanıcı oluşturulmadı: ${roleError.message}` };
   }
 
   revalidatePath("/panel/kullanicilar");
