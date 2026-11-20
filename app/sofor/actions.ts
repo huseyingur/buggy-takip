@@ -28,15 +28,10 @@ export async function startTrip(
     return { error: "Şarj yüzdesi 0 ile 100 arasında olmalı." };
   }
 
+  // Kontrol listesi zorunlu değil, hatırlatıcıdır. İşaretlenen/işaretlenmeyen kayda geçer.
   const checklist: Record<string, boolean> = {};
   for (const item of CHECKLIST) {
-    if (formData.get(`k_${item.key}`) !== "on") {
-      return {
-        error:
-          "Tüm kontrol maddelerini işaretlemelisiniz. Sorun varsa buggy'yi almayın ve arıza bildirin.",
-      };
-    }
-    checklist[item.key] = true;
+    checklist[item.key] = formData.get(`k_${item.key}`) === "on";
   }
 
   const supabase = await createClient();

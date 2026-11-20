@@ -47,7 +47,10 @@ export function StartTripForm({ buggyId }: { buggyId: string }) {
       </div>
 
       <fieldset className="space-y-2 rounded-xl border border-slate-200 bg-white p-3">
-        <legend className="px-1 text-sm font-semibold">Kontrol listesi</legend>
+        <legend className="px-1 text-sm font-semibold">Kontrol hatırlatması</legend>
+        <p className="text-xs text-slate-500">
+          Zorunlu değil. Almadan önce göz atın, kontrol ettiklerinizi işaretleyebilirsiniz.
+        </p>
         {CHECKLIST.map((item) => (
           <label key={item.key} className="flex items-start gap-3 py-1.5">
             <input type="checkbox" name={`k_${item.key}`} className="mt-1 h-5 w-5 shrink-0" />
@@ -55,7 +58,7 @@ export function StartTripForm({ buggyId }: { buggyId: string }) {
           </label>
         ))}
         <p className="pt-1 text-xs text-slate-500">
-          Bir madde uygun değilse buggy&apos;yi almayın, arıza bildirin.
+          Bir sorun fark ederseniz &quot;Arıza / kaza bildir&quot; bölümünden bildirin.
         </p>
       </fieldset>
 
