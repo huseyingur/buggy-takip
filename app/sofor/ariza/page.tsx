@@ -24,7 +24,7 @@ export default async function ArizaPage(props: PageProps<"/sofor/ariza">) {
           ← Geri
         </Link>
         <h1 className="text-xl font-bold">Arıza / kaza bildir</h1>
-        <IncidentForm buggies={buggies ?? []} defaultBuggyId={defaultBuggyId} />
+        <IncidentForm buggies={buggies ?? []} defaultBuggyId={defaultBuggyId} userId={profile.id} />
       </main>
     </>
   );

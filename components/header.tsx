@@ -36,6 +36,7 @@ export function Header({ profile }: { profile: Profile }) {
           {profile.role === "admin" && (
             <>
               <Link href="/panel/buggyler" className={linkClass}>Buggyler</Link>
+              <Link href="/panel/depolama" className={linkClass}>Depolama</Link>
               <Link href="/panel/kullanicilar" className={linkClass}>Kullanıcılar</Link>
             </>
           )}

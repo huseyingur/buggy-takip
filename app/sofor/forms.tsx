@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { PhotoPicker } from "@/components/photo-picker";
 import { CHECKLIST } from "@/lib/checklist";
 import {
   endTrip,
@@ -23,11 +24,12 @@ function ErrorBox({ state }: { state: FormState }) {
   );
 }
 
-export function StartTripForm({ buggyId }: { buggyId: string }) {
+export function StartTripForm({ buggyId, userId }: { buggyId: string; userId: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(
     startTrip.bind(null, buggyId),
     undefined,
   );
+  const [busy, setBusy] = useState(false);
 
   return (
     <form action={action} className="space-y-4">
@@ -62,20 +64,31 @@ export function StartTripForm({ buggyId }: { buggyId: string }) {
         </p>
       </fieldset>
 
+      <PhotoPicker userId={userId} label="Buggy fotoğrafı (alırken)" onBusyChange={setBusy} />
+
       <ErrorBox state={state} />
 
-      <button type="submit" disabled={pending} className={`${buttonClass} bg-sky-700 hover:bg-sky-800`}>
-        {pending ? "Kaydediliyor..." : "Buggy'yi al"}
+      <button type="submit" disabled={pending || busy} className={`${buttonClass} bg-sky-700 hover:bg-sky-800`}>
+        {busy ? "Fotoğraf yükleniyor..." : pending ? "Kaydediliyor..." : "Buggy'yi al"}
       </button>
     </form>
   );
 }
 
-export function EndTripForm({ tripId, startKm }: { tripId: string; startKm: number }) {
+export function EndTripForm({
+  tripId,
+  startKm,
+  userId,
+}: {
+  tripId: string;
+  startKm: number;
+  userId: string;
+}) {
   const [state, action, pending] = useActionState<FormState, FormData>(
     endTrip.bind(null, tripId),
     undefined,
   );
+  const [busy, setBusy] = useState(false);
 
   return (
     <form action={action} className="space-y-4">
@@ -108,6 +121,8 @@ export function EndTripForm({ tripId, startKm }: { tripId: string; startKm: numb
         </div>
       </fieldset>
 
+      <PhotoPicker userId={userId} label="Buggy fotoğrafı (bırakırken)" onBusyChange={setBusy} />
+
       <div>
         <label htmlFor="notes" className="mb-1 block text-sm font-medium">
           Not (isteğe bağlı)
@@ -117,8 +132,8 @@ export function EndTripForm({ tripId, startKm }: { tripId: string; startKm: numb
 
       <ErrorBox state={state} />
 
-      <button type="submit" disabled={pending} className={`${buttonClass} bg-emerald-700 hover:bg-emerald-800`}>
-        {pending ? "Kaydediliyor..." : "Buggy'yi bırak"}
+      <button type="submit" disabled={pending || busy} className={`${buttonClass} bg-emerald-700 hover:bg-emerald-800`}>
+        {busy ? "Fotoğraf yükleniyor..." : pending ? "Kaydediliyor..." : "Buggy'yi bırak"}
       </button>
     </form>
   );
@@ -127,14 +142,17 @@ export function EndTripForm({ tripId, startKm }: { tripId: string; startKm: numb
 export function IncidentForm({
   buggies,
   defaultBuggyId,
+  userId,
 }: {
   buggies: { id: string; code: string }[];
   defaultBuggyId?: string;
+  userId: string;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(
     reportIncident,
     undefined,
   );
+  const [busy, setBusy] = useState(false);
 
   return (
     <form action={action} className="space-y-4">
@@ -175,6 +193,8 @@ export function IncidentForm({
         <textarea id="description" name="description" rows={4} required className={inputClass} placeholder="Ne oldu, nerede oldu?" />
       </div>
 
+      <PhotoPicker userId={userId} label="Fotoğraf (hasar / arıza)" onBusyChange={setBusy} />
+
       <label className="flex items-start gap-3">
         <input type="checkbox" name="unusable" defaultChecked className="mt-1 h-5 w-5 shrink-0" />
         <span className="text-base">
@@ -187,8 +207,8 @@ export function IncidentForm({
 
       <ErrorBox state={state} />
 
-      <button type="submit" disabled={pending} className={`${buttonClass} bg-red-700 hover:bg-red-800`}>
-        {pending ? "Gönderiliyor..." : "Bildir"}
+      <button type="submit" disabled={pending || busy} className={`${buttonClass} bg-red-700 hover:bg-red-800`}>
+        {busy ? "Fotoğraf yükleniyor..." : pending ? "Gönderiliyor..." : "Bildir"}
       </button>
     </form>
   );

@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Header } from "@/components/header";
+import { PhotoGrid, type GridPhoto } from "@/components/photo-grid";
 import { requireRole } from "@/lib/auth";
+import type { PhotoKind } from "@/lib/photos";
+import { signedUrlMap } from "@/lib/photos-server";
 import { BUGGY_TYPE_LABEL } from "@/lib/checklist";
 import { dayRange, formatDateTime, formatDuration } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -61,6 +64,24 @@ export default async function GecmisPage(props: PageProps<"/panel/gecmis">) {
   ]);
 
   const trips = (data ?? []) as Trip[];
+
+  // Bu kayıtlara bağlı fotoğraflar (özel dosyalar için geçici görüntüleme bağlantısıyla)
+  let photoRows: { trip_id: string; kind: PhotoKind; path: string }[] = [];
+  if (trips.length > 0) {
+    const { data: rows } = await supabase
+      .from("photos")
+      .select("trip_id, kind, path")
+      .in("trip_id", trips.map((t) => t.id))
+      .order("created_at");
+    photoRows = (rows ?? []) as typeof photoRows;
+  }
+  const urls = await signedUrlMap(supabase, photoRows.map((p) => p.path));
+  const photosByTrip = new Map<string, GridPhoto[]>();
+  for (const p of photoRows) {
+    const url = urls[p.path];
+    if (!url) continue;
+    photosByTrip.set(p.trip_id, [...(photosByTrip.get(p.trip_id) ?? []), { url, kind: p.kind }]);
+  }
 
   return (
     <>
@@ -145,6 +166,8 @@ export default async function GecmisPage(props: PageProps<"/panel/gecmis">) {
                     Otomatik kapandı: bitiş km ve şarj bilgisi eksik.
                   </p>
                 )}
+
+                <PhotoGrid photos={photosByTrip.get(t.id) ?? []} />
 
                 {needsFix && (
                   <details className="mt-2 border-t border-slate-100 pt-2" open={Boolean(tripId)}>

@@ -79,7 +79,7 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
 
             <section>
               <h2 className="mb-3 text-lg font-semibold">Buggy&apos;yi bırak</h2>
-              <EndTripForm tripId={openTrip.id} startKm={openTrip.start_km} />
+              <EndTripForm tripId={openTrip.id} startKm={openTrip.start_km} userId={profile.id} />
             </section>
 
             <Link

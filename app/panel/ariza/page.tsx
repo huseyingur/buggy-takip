@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Header } from "@/components/header";
+import { PhotoGrid, type GridPhoto } from "@/components/photo-grid";
 import { requireRole } from "@/lib/auth";
+import type { PhotoKind } from "@/lib/photos";
+import { signedUrlMap } from "@/lib/photos-server";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { deleteExpense, setIncidentStatus } from "../actions";
@@ -57,6 +60,23 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
   ]);
 
   const incidents = (data ?? []) as Incident[];
+
+  let photoRows: { incident_id: string; kind: PhotoKind; path: string }[] = [];
+  if (incidents.length > 0) {
+    const { data: rows } = await supabase
+      .from("photos")
+      .select("incident_id, kind, path")
+      .in("incident_id", incidents.map((i) => i.id))
+      .order("created_at");
+    photoRows = (rows ?? []) as typeof photoRows;
+  }
+  const urls = await signedUrlMap(supabase, photoRows.map((p) => p.path));
+  const photosByIncident = new Map<string, GridPhoto[]>();
+  for (const p of photoRows) {
+    const url = urls[p.path];
+    if (!url) continue;
+    photosByIncident.set(p.incident_id, [...(photosByIncident.get(p.incident_id) ?? []), { url, kind: p.kind }]);
+  }
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
 
   return (
@@ -123,6 +143,7 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
                 </div>
 
                 <p className="whitespace-pre-wrap text-sm">{i.description}</p>
+                <PhotoGrid photos={photosByIncident.get(i.id) ?? []} />
 
                 <div className="flex flex-wrap gap-2">
                   {(["acik", "serviste", "kapandi"] as const).map((s) => (

@@ -46,7 +46,7 @@ export default async function BuggyAlPage(props: PageProps<"/sofor/al/[id]">) {
             supervisor&apos;a uyarı gider.
           </p>
         )}
-        <StartTripForm buggyId={buggy.id} />
+        <StartTripForm buggyId={buggy.id} userId={profile.id} />
       </main>
     </>
   );
