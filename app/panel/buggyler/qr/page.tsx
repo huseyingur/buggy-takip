@@ -3,7 +3,6 @@ import { headers } from "next/headers";
 import QRCode from "qrcode";
 import { Header } from "@/components/header";
 import { requireRole } from "@/lib/auth";
-import { BUGGY_TYPE_LABEL } from "@/lib/checklist";
 import { createClient } from "@/lib/supabase/server";
 import { PrintButton } from "./print-button";
 
@@ -60,7 +59,6 @@ export default async function QrSayfasi() {
             >
               <div className="mx-auto w-full max-w-[200px] [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: b.svg }} />
               <p className="mt-1 text-2xl font-bold">{b.code}</p>
-              <p className="text-xs text-slate-500">{BUGGY_TYPE_LABEL[b.type]}</p>
             </li>
           ))}
         </ul>
