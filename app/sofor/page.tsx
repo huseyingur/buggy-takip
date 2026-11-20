@@ -91,7 +91,14 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
           </>
         ) : (
           <>
-            <h1 className="text-xl font-bold">Buggy seçin</h1>
+            <Link
+              href="/sofor/tara"
+              className="block rounded-xl bg-sky-700 py-4 text-center text-lg font-semibold text-white hover:bg-sky-800"
+            >
+              QR okut
+            </Link>
+
+            <h1 className="text-xl font-bold">veya listeden seçin</h1>
 
             <ul className="space-y-2">
               {(buggies ?? []).map((b) => {

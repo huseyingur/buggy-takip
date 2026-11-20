@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { login, type LoginState } from "./actions";
 
-export function LoginForm() {
+export function LoginForm({ next }: { next?: string }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(
     login,
     undefined,
@@ -11,6 +11,7 @@ export function LoginForm() {
 
   return (
     <form action={action} className="space-y-4">
+      <input type="hidden" name="next" value={next ?? ""} />
       <div>
         <label htmlFor="kullanici" className="mb-1 block text-sm font-medium">
           Kullanıcı adı

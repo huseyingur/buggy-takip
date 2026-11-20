@@ -33,9 +33,11 @@ export async function proxy(request: NextRequest) {
   const isLoginPage = request.nextUrl.pathname === "/giris";
 
   if (!user && !isLoginPage) {
+    // Girişsiz kullanıcı (ör. QR okutan) giriş yaptıktan sonra gitmek istediği sayfaya dönsün.
+    const target = request.nextUrl.pathname + request.nextUrl.search;
     const url = request.nextUrl.clone();
     url.pathname = "/giris";
-    url.search = "";
+    url.search = target !== "/" ? `?next=${encodeURIComponent(target)}` : "";
     return NextResponse.redirect(url);
   }
   if (user && isLoginPage) {

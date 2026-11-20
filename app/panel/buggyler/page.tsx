@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Header } from "@/components/header";
 import { requireRole } from "@/lib/auth";
 import { BUGGY_STATUS_LABEL } from "@/lib/checklist";
@@ -18,7 +19,15 @@ export default async function BuggylerPage() {
     <>
       <Header profile={profile} />
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-6">
-        <h1 className="text-xl font-bold">Buggyler</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-xl font-bold">Buggyler</h1>
+          <Link
+            href="/panel/buggyler/qr"
+            className="rounded-lg border border-sky-600 px-4 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-50"
+          >
+            QR etiketlerini yazdır
+          </Link>
+        </div>
 
         <AddBuggyForm />
 

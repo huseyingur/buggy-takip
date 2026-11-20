@@ -5,6 +5,12 @@ import { createClient } from "@/lib/supabase/server";
 
 export type LoginState = { error?: string } | undefined;
 
+// Giriş sonrası dönülecek adres: yalnızca site içi yollara izin verilir.
+function safeNext(raw: string): string {
+  if (!raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) return "/";
+  return raw;
+}
+
 // Şoförler "kullanıcı adı + PIN" ile girer. Arka planda kullanıcı adı
 // "kullanici@buggy.local" biçiminde sahte e-postaya çevrilir.
 // İlk admin gerçek e-postasıyla girer (içinde @ varsa olduğu gibi kullanılır).
@@ -14,6 +20,7 @@ export async function login(
 ): Promise<LoginState> {
   const id = String(formData.get("kullanici") ?? "").trim().toLowerCase();
   const secret = String(formData.get("sifre") ?? "");
+  const next = safeNext(String(formData.get("next") ?? ""));
 
   if (!id || !secret) {
     return { error: "Kullanıcı adı ve PIN/şifre gerekli." };
@@ -31,7 +38,7 @@ export async function login(
     return { error: "Kullanıcı adı veya PIN/şifre hatalı." };
   }
 
-  redirect("/");
+  redirect(next);
 }
 
 export async function logout() {
