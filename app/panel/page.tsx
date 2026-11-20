@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { Header } from "@/components/header";
 import { requireRole } from "@/lib/auth";
@@ -66,7 +67,7 @@ export default async function PanelPage() {
     supabase.from("dashboard_counts").select("*").single(),
     supabase
       .from("alerts")
-      .select("id, type, message, created_at")
+      .select("id, type, message, created_at, trip_id")
       .is("resolved_at", null)
       .order("created_at", { ascending: false })
       .limit(50),
@@ -110,15 +111,25 @@ export default async function PanelPage() {
                     <p className="text-sm">{a.message}</p>
                     <p className="mt-0.5 text-xs opacity-70">{formatDateTime(a.created_at)}</p>
                   </div>
-                  <form action={resolveAlert}>
-                    <input type="hidden" name="alert_id" value={a.id} />
-                    <button
-                      type="submit"
-                      className="whitespace-nowrap rounded-lg border border-current px-3 py-1 text-xs font-semibold"
-                    >
-                      Çözüldü
-                    </button>
-                  </form>
+                  <div className="flex shrink-0 flex-col items-end gap-1.5">
+                    {a.trip_id && (a.type === "otomatik_kapanma" || a.type === "uzun_kullanim") && (
+                      <Link
+                        href={`/panel/gecmis?trip=${a.trip_id}`}
+                        className="whitespace-nowrap rounded-lg bg-white/70 px-3 py-1 text-xs font-semibold underline"
+                      >
+                        Düzelt
+                      </Link>
+                    )}
+                    <form action={resolveAlert}>
+                      <input type="hidden" name="alert_id" value={a.id} />
+                      <button
+                        type="submit"
+                        className="whitespace-nowrap rounded-lg border border-current px-3 py-1 text-xs font-semibold"
+                      >
+                        Çözüldü
+                      </button>
+                    </form>
+                  </div>
                 </li>
               ))}
             </ul>
