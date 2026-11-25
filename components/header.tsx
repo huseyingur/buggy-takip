@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { logout } from "@/app/giris/actions";
 import { NavLinks, type NavItem } from "@/components/nav-links";
 import type { Profile } from "@/lib/auth";
@@ -28,9 +29,12 @@ export function Header({ profile }: { profile: Profile }) {
   return (
     <header className="sticky top-0 z-10 border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">{profile.full_name}</p>
-          <p className="text-xs text-slate-600">{roleLabel[profile.role]}</p>
+        <div className="flex min-w-0 items-center gap-3">
+          <Image src="/mark.png" alt="" width={326} height={317} className="h-9 w-auto shrink-0" />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold">{profile.full_name}</p>
+            <p className="text-xs text-slate-600">{roleLabel[profile.role]}</p>
+          </div>
         </div>
 
         <form action={logout}>

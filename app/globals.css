@@ -8,6 +8,22 @@
   --foreground: #0f172a;
 }
 
+@theme {
+  /* Grand Sapphire logosundan alınan marka mavisi (ana renk: 700 = #115091).
+     Uygulamadaki tüm "sky" sınıfları bu ölçeği kullanır. */
+  --color-sky-50: #f0f5fb;
+  --color-sky-100: #e1ebf7;
+  --color-sky-200: #c4d7ee;
+  --color-sky-300: #a3bfe3;
+  --color-sky-400: #7ca3d6;
+  --color-sky-500: #3f7bbd;
+  --color-sky-600: #1d63a8;
+  --color-sky-700: #115091;
+  --color-sky-800: #0d4078;
+  --color-sky-900: #0a3059;
+  --color-sky-950: #06203d;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -24,7 +40,7 @@ body {
 
 /* Klavye ve ekran okuyucu kullanıcıları için net odak göstergesi */
 :focus-visible {
-  outline: 3px solid #0284c7;
+  outline: 3px solid #3f7bbd;
   outline-offset: 2px;
 }
 
