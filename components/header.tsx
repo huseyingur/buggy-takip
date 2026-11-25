@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { logout } from "@/app/giris/actions";
+import { NavLinks, type NavItem } from "@/components/nav-links";
 import type { Profile } from "@/lib/auth";
 
 const roleLabel = {
@@ -8,40 +8,42 @@ const roleLabel = {
   driver: "Şoför",
 } as const;
 
-const linkClass = "whitespace-nowrap font-medium text-sky-700 hover:text-sky-900";
+const staffItems: NavItem[] = [
+  { href: "/panel", label: "Panel" },
+  { href: "/panel/ariza", label: "Arıza/Kaza" },
+  { href: "/sofor/ariza", label: "Arıza/Kaza Gir" },
+  { href: "/panel/gecmis", label: "Geçmiş" },
+];
+
+const adminItems: NavItem[] = [
+  { href: "/panel/buggyler", label: "Buggyler" },
+  { href: "/panel/depolama", label: "Depolama" },
+  { href: "/panel/kullanicilar", label: "Kullanıcılar" },
+];
 
 export function Header({ profile }: { profile: Profile }) {
   const isStaff = profile.role !== "driver";
+  const items = profile.role === "admin" ? [...staffItems, ...adminItems] : staffItems;
 
   return (
     <header className="sticky top-0 z-10 border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{profile.full_name}</p>
-          <p className="text-xs text-slate-500">{roleLabel[profile.role]}</p>
+          <p className="text-xs text-slate-600">{roleLabel[profile.role]}</p>
         </div>
 
         <form action={logout}>
-          <button type="submit" className="text-sm font-medium text-slate-600 hover:text-slate-900">
+          <button
+            type="submit"
+            className="min-h-10 rounded-lg px-3 text-sm font-medium text-slate-700 hover:bg-slate-100"
+          >
             Çıkış
           </button>
         </form>
       </div>
 
-      {isStaff && (
-        <nav className="mx-auto flex max-w-5xl gap-5 overflow-x-auto px-4 pb-2 text-sm">
-          <Link href="/panel" className={linkClass}>Panel</Link>
-          <Link href="/panel/ariza" className={linkClass}>Arıza/Kaza</Link>
-          <Link href="/panel/gecmis" className={linkClass}>Geçmiş</Link>
-          {profile.role === "admin" && (
-            <>
-              <Link href="/panel/buggyler" className={linkClass}>Buggyler</Link>
-              <Link href="/panel/depolama" className={linkClass}>Depolama</Link>
-              <Link href="/panel/kullanicilar" className={linkClass}>Kullanıcılar</Link>
-            </>
-          )}
-        </nav>
-      )}
+      {isStaff && <NavLinks items={items} />}
     </header>
   );
 }

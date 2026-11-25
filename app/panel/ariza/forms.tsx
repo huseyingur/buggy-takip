@@ -28,7 +28,7 @@ export function AddExpenseForm({ incidentId, today }: { incidentId: string; toda
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-sky-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-60"
+          className="rounded-lg bg-sky-700 min-h-10 px-4 py-1.5 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-60"
         >
           {pending ? "..." : "Masraf ekle"}
         </button>

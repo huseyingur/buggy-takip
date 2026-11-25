@@ -121,7 +121,7 @@ export function PhotoPicker({
                   type="button"
                   aria-label="Fotoğrafı kaldır"
                   onClick={() => setItems((prev) => prev.filter((x) => x.id !== it.id))}
-                  className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-sm text-white"
+                  className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-sm text-white"
                 >
                   ×
                 </button>

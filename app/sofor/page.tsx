@@ -39,6 +39,8 @@ function formatTime(iso: string) {
   });
 }
 
+export const metadata = { title: "Buggy" };
+
 export default async function SoforPage(props: PageProps<"/sofor">) {
   const profile = await requireRole(["driver", "supervisor", "admin"]);
   const { bildirim } = await props.searchParams;
@@ -106,7 +108,13 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
               QR okut
             </Link>
 
-            <h1 className="text-xl font-bold">veya listeden seçin</h1>
+            <h1 className="text-lg font-bold">veya listeden seçin</h1>
+
+            {(buggies ?? []).length === 0 && (
+              <p className="rounded-lg bg-slate-100 px-3 py-3 text-sm text-slate-700">
+                Henüz tanımlı buggy yok. Supervisor ile görüşün.
+              </p>
+            )}
 
             <ul className="space-y-2">
               {(buggies ?? []).map((b) => {

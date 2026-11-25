@@ -5,6 +5,8 @@ import { CleanupForm } from "./forms";
 
 const FREE_LIMIT_BYTES = 1_000_000_000; // Supabase ücretsiz plan: yaklaşık 1 GB dosya depolama
 
+export const metadata = { title: "Depolama" };
+
 export default async function DepolamaPage() {
   const profile = await requireRole(["admin"]);
   const supabase = await createClient();

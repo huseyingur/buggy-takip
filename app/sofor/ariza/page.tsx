@@ -4,6 +4,8 @@ import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { IncidentForm } from "../forms";
 
+export const metadata = { title: "Arıza / kaza bildir" };
+
 export default async function ArizaPage(props: PageProps<"/sofor/ariza">) {
   const profile = await requireRole(["driver", "supervisor", "admin"]);
   const { buggy } = await props.searchParams;

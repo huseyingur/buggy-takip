@@ -91,6 +91,8 @@ function batteryText(g: Board | undefined) {
   return `Şarj: %${g.battery_pct}${g.battery_at ? ` (${formatDateTime(g.battery_at)})` : ""}`;
 }
 
+export const metadata = { title: "Panel" };
+
 export default async function PanelPage() {
   const profile = await requireRole(["admin", "supervisor"]);
   const supabase = await createClient();
@@ -132,6 +134,7 @@ export default async function PanelPage() {
       <Header profile={profile} />
       <AutoRefresh seconds={60} />
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-6">
+        <h1 className="sr-only">Buggy durumu</h1>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {kutular.map((k) => (
             <div key={k.key} className="rounded-xl border border-slate-200 bg-white p-4">
@@ -160,7 +163,7 @@ export default async function PanelPage() {
                     {a.trip_id && (a.type === "otomatik_kapanma" || a.type === "uzun_kullanim") && (
                       <Link
                         href={`/panel/gecmis?trip=${a.trip_id}`}
-                        className="whitespace-nowrap rounded-lg bg-white/70 px-3 py-1 text-xs font-semibold underline"
+                        className="whitespace-nowrap rounded-lg bg-white/70 inline-flex min-h-10 items-center px-3 py-1.5 text-sm font-semibold underline"
                       >
                         Düzelt
                       </Link>
@@ -169,7 +172,7 @@ export default async function PanelPage() {
                       <input type="hidden" name="alert_id" value={a.id} />
                       <button
                         type="submit"
-                        className="whitespace-nowrap rounded-lg border border-current px-3 py-1 text-xs font-semibold"
+                        className="whitespace-nowrap rounded-lg min-h-10 border border-current px-3 py-1.5 text-sm font-semibold"
                       >
                         Çözüldü
                       </button>
@@ -222,7 +225,7 @@ export default async function PanelPage() {
                   </label>
                   <button
                     type="submit"
-                    className="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700"
+                    className="rounded-lg min-h-10 bg-amber-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-amber-800"
                   >
                     Şarjdan çıkar
                   </button>

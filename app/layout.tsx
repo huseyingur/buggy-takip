@@ -13,7 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Buggy Takip",
+  title: { default: "Buggy Takip", template: "%s · Buggy Takip" },
+  robots: { index: false, follow: false },
   description: "Shuttle buggy kullanım, şarj ve arıza takip sistemi",
   appleWebApp: { capable: true, title: "Buggy Takip", statusBarStyle: "default" },
   icons: { apple: "/apple-touch-icon.png" },

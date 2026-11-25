@@ -134,7 +134,7 @@ export function ResetSecretForm({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-100 disabled:opacity-60"
+          className="rounded-lg border border-slate-300 min-h-10 px-3 py-1.5 text-sm font-medium hover:bg-slate-100 disabled:opacity-60"
         >
           {pending ? "..." : "Sıfırla"}
         </button>

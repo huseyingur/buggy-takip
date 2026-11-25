@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { updateBuggy } from "./actions";
 import { AddBuggyForm } from "./forms";
 
+export const metadata = { title: "Buggyler" };
+
 export default async function BuggylerPage() {
   const profile = await requireRole(["admin"]);
   const supabase = await createClient();
@@ -54,7 +56,7 @@ export default async function BuggylerPage() {
                       <option value="acik">Açık buggy</option>
                       <option value="kapali">Kapalı buggy</option>
                     </select>
-                    <button type="submit" className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-100">
+                    <button type="submit" className="rounded-lg border border-slate-300 min-h-10 px-3 py-1.5 text-sm font-medium hover:bg-slate-100">
                       Tipi kaydet
                     </button>
                   </form>
@@ -62,7 +64,7 @@ export default async function BuggylerPage() {
                   <form action={updateBuggy}>
                     <input type="hidden" name="id" value={b.id} />
                     <input type="hidden" name="active" value={String(!b.is_active)} />
-                    <button type="submit" className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-100">
+                    <button type="submit" className="rounded-lg border border-slate-300 min-h-10 px-3 py-1.5 text-sm font-medium hover:bg-slate-100">
                       {b.is_active ? "Pasif yap" : "Aktif yap"}
                     </button>
                   </form>

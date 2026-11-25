@@ -29,6 +29,8 @@ const selectClass =
   "w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm outline-none focus:border-sky-600";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export const metadata = { title: "Geçmiş" };
+
 export default async function GecmisPage(props: PageProps<"/panel/gecmis">) {
   const profile = await requireRole(["admin", "supervisor"]);
   const sp = await props.searchParams;

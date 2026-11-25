@@ -10,6 +10,8 @@ const roleLabel: Record<string, string> = {
   driver: "Şoför",
 };
 
+export const metadata = { title: "Kullanıcılar" };
+
 export default async function KullanicilarPage() {
   const me = await requireRole(["admin"]);
   const supabase = await createClient();
@@ -53,7 +55,7 @@ export default async function KullanicilarPage() {
                       <input type="hidden" name="active" value={String(!u.is_active)} />
                       <button
                         type="submit"
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-100"
+                        className="rounded-lg border border-slate-300 min-h-10 px-3 py-1.5 text-sm font-medium hover:bg-slate-100"
                       >
                         {u.is_active ? "Pasif yap" : "Aktif yap"}
                       </button>

@@ -1,5 +1,7 @@
 import { LoginForm } from "./login-form";
 
+export const metadata = { title: "Giriş" };
+
 export default async function GirisPage(props: PageProps<"/giris">) {
   const { next } = await props.searchParams;
 

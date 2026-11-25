@@ -38,6 +38,8 @@ const filters = [
 
 const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
 
+export const metadata = { title: "Arıza / Kaza" };
+
 export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
   const profile = await requireRole(["admin", "supervisor"]);
   const { durum } = await props.searchParams;
@@ -161,7 +163,7 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
                       <button
                         type="submit"
                         disabled={i.status === s}
-                        className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-semibold hover:bg-slate-100 disabled:border-sky-600 disabled:bg-sky-50 disabled:text-sky-800"
+                        className="rounded-lg border border-slate-300 min-h-10 px-3 py-1.5 text-sm font-semibold hover:bg-slate-100 disabled:border-sky-600 disabled:bg-sky-50 disabled:text-sky-800"
                       >
                         {statusLabel[s]}
                       </button>
@@ -173,7 +175,7 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
                       <input type="hidden" name="unusable" value={i.buggy_unusable ? "false" : "true"} />
                       <button
                         type="submit"
-                        className={`rounded-lg px-3 py-1 text-xs font-semibold ${
+                        className={`rounded-lg min-h-10 px-3 py-1.5 text-sm font-semibold ${
                           i.buggy_unusable
                             ? "border border-emerald-600 text-emerald-800 hover:bg-emerald-50"
                             : "border border-red-600 text-red-700 hover:bg-red-50"
