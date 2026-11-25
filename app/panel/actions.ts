@@ -21,16 +21,18 @@ export async function resolveAlert(formData: FormData): Promise<void> {
   revalidatePath("/panel");
 }
 
-// Buggy'yi şarjdan çıkarılmış olarak işaretler.
+// Buggy'yi şarjdan çıkarılmış olarak işaretler (çıkış anındaki şarj yüzdesiyle).
 export async function stopCharging(formData: FormData): Promise<void> {
   await requireRole(["admin", "supervisor"]);
   const buggyId = String(formData.get("buggy_id") ?? "");
-  if (!buggyId) return;
+  const raw = String(formData.get("sarj") ?? "").trim();
+  if (!buggyId || !/^\d{1,3}$/.test(raw) || Number(raw) > 100) return;
 
   const supabase = await createClient();
-  await supabase.rpc("stop_charging", { p_buggy_id: buggyId });
+  await supabase.rpc("stop_charging", { p_buggy_id: buggyId, p_battery: Number(raw) });
 
   revalidatePath("/panel");
+  revalidatePath("/sofor");
 }
 
 // Arıza/kaza kaydının durumunu değiştirir (açık / serviste / kapandı).
@@ -45,6 +47,21 @@ export async function setIncidentStatus(formData: FormData): Promise<void> {
 
   revalidatePath("/panel");
   revalidatePath("/panel/ariza");
+}
+
+// Arızanın "kullanıma engel" durumunu değiştirir (buggy'yi pasif yapar / tekrar kullanıma açar).
+export async function setIncidentUnusable(formData: FormData): Promise<void> {
+  await requireRole(["admin", "supervisor"]);
+  const id = String(formData.get("incident_id") ?? "");
+  const value = String(formData.get("unusable") ?? "");
+  if (!id || (value !== "true" && value !== "false")) return;
+
+  const supabase = await createClient();
+  await supabase.from("incidents").update({ buggy_unusable: value === "true" }).eq("id", id);
+
+  revalidatePath("/panel");
+  revalidatePath("/panel/ariza");
+  revalidatePath("/sofor");
 }
 
 // "1.250,50" veya "1250.50" biçimindeki tutarı sayıya çevirir.

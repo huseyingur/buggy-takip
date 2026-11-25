@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { Header } from "@/components/header";
 import { requireRole } from "@/lib/auth";
 import { BUGGY_STATUS_LABEL, BUGGY_TYPE_LABEL } from "@/lib/checklist";
+import { formatDateTime, formatDuration, hoursSince } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { EndTripForm } from "./forms";
 
@@ -10,6 +12,16 @@ const statusStyle: Record<string, string> = {
   kullanimda: "bg-sky-100 text-sky-800",
   sarjda: "bg-amber-100 text-amber-800",
   arizali: "bg-red-100 text-red-800",
+};
+
+type BoardRow = {
+  buggy_id: string;
+  code: string;
+  type: string;
+  status: string;
+  charging_started_at: string | null;
+  battery_pct: number | null;
+  battery_at: string | null;
 };
 
 const notices: Record<string, string> = {
@@ -48,17 +60,13 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
       : openTrip.buggies
     : null;
 
-  const { data: buggies } = openTrip
-    ? { data: null }
-    : await supabase
-        .from("buggies")
-        .select("id, code, type, status")
-        .eq("is_active", true)
-        .order("code");
+  const { data: boardData } = openTrip ? { data: null } : await supabase.rpc("buggy_board");
+  const buggies = (boardData ?? null) as BoardRow[] | null;
 
   return (
     <>
       <Header profile={profile} />
+      {!openTrip && <AutoRefresh seconds={60} />}
       <main className="mx-auto w-full max-w-md flex-1 space-y-5 px-4 py-6">
         {notice && (
           <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
@@ -108,6 +116,24 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
                     <div>
                       <p className="text-lg font-bold">{b.code}</p>
                       <p className="text-sm text-slate-500">{BUGGY_TYPE_LABEL[b.type]}</p>
+                      {b.status === "sarjda" && b.charging_started_at && (
+                        <p className="mt-1 text-sm font-medium text-amber-700">
+                          {formatDuration(hoursSince(b.charging_started_at))}dir şarjda
+                          <span className="font-normal text-slate-500">
+                            {" "}
+                            (başlangıç: {formatDateTime(b.charging_started_at)})
+                          </span>
+                        </p>
+                      )}
+                      {b.status !== "kullanimda" && b.status !== "arizali" && (
+                        <p className="text-xs text-slate-500">
+                          {b.battery_pct === null
+                            ? "Şarj bilgisi yok"
+                            : `${b.status === "sarjda" ? "Şarja takılırken" : "Son bilinen şarj"}: %${b.battery_pct}${
+                                b.status === "musait" && b.battery_at ? ` (${formatDateTime(b.battery_at)})` : ""
+                              }`}
+                        </p>
+                      )}
                     </div>
                     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusStyle[b.status]}`}>
                       {BUGGY_STATUS_LABEL[b.status]}
@@ -115,11 +141,11 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
                   </div>
                 );
                 return (
-                  <li key={b.id}>
+                  <li key={b.buggy_id}>
                     {disabled ? (
                       <div className="rounded-xl border border-slate-200 bg-slate-100 p-4 opacity-60">{body}</div>
                     ) : (
-                      <Link href={`/sofor/al/${b.id}`} className="block rounded-xl border border-slate-200 bg-white p-4 hover:border-sky-500">
+                      <Link href={`/sofor/al/${b.buggy_id}`} className="block rounded-xl border border-slate-200 bg-white p-4 hover:border-sky-500">
                         {body}
                       </Link>
                     )}

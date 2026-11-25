@@ -18,6 +18,16 @@ type Overview = {
   open_incidents: number;
 };
 
+type Board = { buggy_id: string; battery_pct: number | null; battery_at: string | null };
+type OpenIncident = {
+  id: string;
+  buggy_id: string;
+  type: "ariza" | "kaza";
+  description: string;
+  status: "acik" | "serviste";
+  buggy_unusable: boolean;
+};
+
 const kutular = [
   { key: "kullanimda", label: "Kullanımda", color: "text-sky-700" },
   { key: "sarjda", label: "Şarjda", color: "text-amber-600" },
@@ -44,7 +54,15 @@ function Section({ title, count, children }: { title: string; count: number; chi
   );
 }
 
-function Card({ b, children }: { b: Overview; children?: React.ReactNode }) {
+function Card({
+  b,
+  faults,
+  children,
+}: {
+  b: Overview;
+  faults: OpenIncident[];
+  children?: React.ReactNode;
+}) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4">
       <div className="flex items-baseline justify-between gap-2">
@@ -52,18 +70,32 @@ function Card({ b, children }: { b: Overview; children?: React.ReactNode }) {
         <p className="text-xs text-slate-500">{BUGGY_TYPE_LABEL[b.type]}</p>
       </div>
       {children}
-      {b.open_incidents > 0 && (
-        <p className="mt-2 text-xs font-medium text-red-700">{b.open_incidents} açık arıza/kaza kaydı</p>
+      {faults.length > 0 && (
+        <ul className="mt-2 space-y-1 border-t border-slate-100 pt-2">
+          {faults.map((f) => (
+            <li key={f.id} className="text-xs text-red-800">
+              <span className="font-semibold">{f.type === "kaza" ? "Kaza" : "Arıza"}:</span>{" "}
+              <span className="whitespace-pre-wrap">{f.description}</span>
+              {f.status === "serviste" && <span className="text-slate-500"> (serviste)</span>}
+              {!f.buggy_unusable && <span className="text-slate-500"> · kullanıma engel değil</span>}
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
+}
+
+function batteryText(g: Board | undefined) {
+  if (!g || g.battery_pct === null) return "Şarj bilgisi yok";
+  return `Şarj: %${g.battery_pct}${g.battery_at ? ` (${formatDateTime(g.battery_at)})` : ""}`;
 }
 
 export default async function PanelPage() {
   const profile = await requireRole(["admin", "supervisor"]);
   const supabase = await createClient();
 
-  const [{ data: counts }, { data: alerts }, { data: overview }] = await Promise.all([
+  const [{ data: counts }, { data: alerts }, { data: overview }, { data: board }, { data: openIncidents }] = await Promise.all([
     supabase.from("dashboard_counts").select("*").single(),
     supabase
       .from("alerts")
@@ -72,7 +104,20 @@ export default async function PanelPage() {
       .order("created_at", { ascending: false })
       .limit(50),
     supabase.from("buggy_overview").select("*").order("code"),
+    supabase.rpc("buggy_board"),
+    supabase
+      .from("incidents")
+      .select("id, buggy_id, type, description, status, buggy_unusable")
+      .in("status", ["acik", "serviste"])
+      .order("occurred_at"),
   ]);
+
+  const boardById = new Map(((board ?? []) as Board[]).map((g) => [g.buggy_id, g]));
+  const faultsBy = new Map<string, OpenIncident[]>();
+  for (const f of (openIncidents ?? []) as OpenIncident[]) {
+    faultsBy.set(f.buggy_id, [...(faultsBy.get(f.buggy_id) ?? []), f]);
+  }
+  const faultsOf = (id: string) => faultsBy.get(id) ?? [];
 
   const list = (overview ?? []) as Overview[];
   const by = (s: Overview["status"]) => list.filter((b) => b.status === s);
@@ -138,7 +183,7 @@ export default async function PanelPage() {
 
         <Section title="Kullanımda" count={by("kullanimda").length}>
           {by("kullanimda").map((b) => (
-            <Card key={b.buggy_id} b={b}>
+            <Card key={b.buggy_id} b={b} faults={faultsOf(b.buggy_id)}>
               <p className="mt-1 text-sm font-medium text-sky-800">{b.driver_name}</p>
               {b.trip_started_at && (
                 <p className="text-sm text-slate-600">
@@ -154,16 +199,32 @@ export default async function PanelPage() {
             const h = b.charging_started_at ? hoursSince(b.charging_started_at) : 0;
             const tone = h >= 12 ? "text-red-700" : h >= 8 ? "text-amber-700" : "text-slate-700";
             return (
-              <Card key={b.buggy_id} b={b}>
+              <Card key={b.buggy_id} b={b} faults={faultsOf(b.buggy_id)}>
                 <p className={`mt-1 text-sm font-semibold ${tone}`}>{formatDuration(h)}dir şarjda</p>
                 <p className="text-sm text-slate-600">Şarja konuldu: {formatDateTime(b.charging_started_at)}</p>
-                <form action={stopCharging} className="mt-2">
+                <p className="text-xs text-slate-500">
+                  Şarja takılırken: {boardById.get(b.buggy_id)?.battery_pct != null ? `%${boardById.get(b.buggy_id)?.battery_pct}` : "bilgi yok"}
+                </p>
+                <form action={stopCharging} className="mt-3 flex flex-wrap items-end gap-2 border-t border-slate-100 pt-3">
                   <input type="hidden" name="buggy_id" value={b.buggy_id} />
+                  <label className="text-xs font-medium text-slate-600">
+                    Şarj yüzdesi
+                    <input
+                      name="sarj"
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      max={100}
+                      defaultValue={100}
+                      required
+                      className="mt-0.5 block w-20 rounded-lg border border-slate-300 px-2 py-1 text-sm"
+                    />
+                  </label>
                   <button
                     type="submit"
-                    className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-semibold hover:bg-slate-100"
+                    className="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700"
                   >
-                    Şarjdan çıkarıldı
+                    Şarjdan çıkar
                   </button>
                 </form>
               </Card>
@@ -173,13 +234,15 @@ export default async function PanelPage() {
 
         <Section title="Arızalı / kullanılamaz" count={by("arizali").length}>
           {by("arizali").map((b) => (
-            <Card key={b.buggy_id} b={b} />
+            <Card key={b.buggy_id} b={b} faults={faultsOf(b.buggy_id)} />
           ))}
         </Section>
 
         <Section title="Müsait" count={by("musait").length}>
           {by("musait").map((b) => (
-            <Card key={b.buggy_id} b={b} />
+            <Card key={b.buggy_id} b={b} faults={faultsOf(b.buggy_id)}>
+              <p className="mt-1 text-sm font-medium text-emerald-800">{batteryText(boardById.get(b.buggy_id))}</p>
+            </Card>
           ))}
         </Section>
 

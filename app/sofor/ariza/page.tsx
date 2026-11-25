@@ -20,7 +20,7 @@ export default async function ArizaPage(props: PageProps<"/sofor/ariza">) {
     <>
       <Header profile={profile} />
       <main className="mx-auto w-full max-w-md flex-1 space-y-4 px-4 py-6">
-        <Link href="/sofor" className="text-sm font-medium text-sky-700">
+        <Link href={profile.role === "driver" ? "/sofor" : "/panel"} className="text-sm font-medium text-sky-700">
           ← Geri
         </Link>
         <h1 className="text-xl font-bold">Arıza / kaza bildir</h1>

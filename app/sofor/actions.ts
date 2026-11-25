@@ -144,5 +144,5 @@ export async function reportIncident(
 
   await savePhotos(supabase, profile.id, "ariza", { incident_id: incident.id }, photos);
 
-  redirect("/sofor?bildirim=ariza");
+  redirect(profile.role === "driver" ? "/sofor?bildirim=ariza" : "/panel/ariza");
 }

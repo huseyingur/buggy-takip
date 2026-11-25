@@ -6,7 +6,7 @@ import type { PhotoKind } from "@/lib/photos";
 import { signedUrlMap } from "@/lib/photos-server";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
-import { deleteExpense, setIncidentStatus } from "../actions";
+import { deleteExpense, setIncidentStatus, setIncidentUnusable } from "../actions";
 import { AddExpenseForm } from "./forms";
 
 type Expense = { id: string; amount: number; description: string | null; expense_date: string };
@@ -83,7 +83,15 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
     <>
       <Header profile={profile} />
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-6">
-        <h1 className="text-xl font-bold">Arıza / Kaza kayıtları</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-xl font-bold">Arıza / Kaza kayıtları</h1>
+          <Link
+            href="/sofor/ariza"
+            className="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800"
+          >
+            + Arıza / kaza gir
+          </Link>
+        </div>
 
         <div className="flex gap-2">
           {filters.map((f) => (
@@ -159,6 +167,22 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
                       </button>
                     </form>
                   ))}
+                  {i.status !== "kapandi" && (
+                    <form action={setIncidentUnusable} className="ml-auto">
+                      <input type="hidden" name="incident_id" value={i.id} />
+                      <input type="hidden" name="unusable" value={i.buggy_unusable ? "false" : "true"} />
+                      <button
+                        type="submit"
+                        className={`rounded-lg px-3 py-1 text-xs font-semibold ${
+                          i.buggy_unusable
+                            ? "border border-emerald-600 text-emerald-800 hover:bg-emerald-50"
+                            : "border border-red-600 text-red-700 hover:bg-red-50"
+                        }`}
+                      >
+                        {i.buggy_unusable ? "Buggy'yi tekrar kullanıma aç" : "Buggy'yi pasif yap"}
+                      </button>
+                    </form>
+                  )}
                 </div>
 
                 <div className="space-y-2 border-t border-slate-100 pt-3">

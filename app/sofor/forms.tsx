@@ -196,11 +196,11 @@ export function IncidentForm({
       <PhotoPicker userId={userId} label="Fotoğraf (hasar / arıza)" onBusyChange={setBusy} />
 
       <label className="flex items-start gap-3">
-        <input type="checkbox" name="unusable" defaultChecked className="mt-1 h-5 w-5 shrink-0" />
+        <input type="checkbox" name="unusable" className="mt-1 h-5 w-5 shrink-0" />
         <span className="text-base">
           Buggy kullanılamaz durumda
           <span className="block text-xs text-slate-500">
-            İşaretliyse buggy &quot;arızalı&quot; sayılır ve başka şoför alamaz.
+            Sadece buggy güvenle kullanılamıyorsa işaretleyin (fren, direksiyon vb.). Arka cam kırığı gibi küçük arızalarda işaretlemeyin. İşaretliyse buggy &quot;arızalı&quot; sayılır ve başka şoför alamaz.
           </span>
         </span>
       </label>
