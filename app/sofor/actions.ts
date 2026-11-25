@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { CHECKLIST } from "@/lib/checklist";
@@ -100,6 +101,20 @@ export async function endTrip(
   await savePhotos(supabase, profile.id, "birakis", { trip_id: tripId }, photos);
 
   redirect("/sofor?bildirim=birakildi");
+}
+
+// Şoför (veya supervisor) buggy'yi şarjdan çıkarır, çıkış anındaki şarj yüzdesini girer.
+export async function stopChargingByDriver(formData: FormData): Promise<void> {
+  await requireRole(["driver", "supervisor", "admin"]);
+  const buggyId = String(formData.get("buggy_id") ?? "");
+  const raw = String(formData.get("sarj") ?? "").trim();
+  if (!buggyId || !/^\d{1,3}$/.test(raw) || Number(raw) > 100) return;
+
+  const supabase = await createClient();
+  await supabase.rpc("stop_charging", { p_buggy_id: buggyId, p_battery: Number(raw) });
+
+  revalidatePath("/sofor");
+  revalidatePath("/panel");
 }
 
 // Arıza veya kaza kaydı (isteğe bağlı fotoğraflarla).

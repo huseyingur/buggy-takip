@@ -5,6 +5,7 @@ import { requireRole } from "@/lib/auth";
 import { BUGGY_STATUS_LABEL, BUGGY_TYPE_LABEL } from "@/lib/checklist";
 import { formatDateTime, formatDuration, hoursSince } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { stopChargingByDriver } from "./actions";
 import { EndTripForm } from "./forms";
 
 const statusStyle: Record<string, string> = {
@@ -149,13 +150,40 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
                   </div>
                 );
                 return (
-                  <li key={b.buggy_id}>
+                  <li key={b.buggy_id} className="space-y-1">
                     {disabled ? (
                       <div className="rounded-xl border border-slate-200 bg-slate-100 p-4 opacity-60">{body}</div>
                     ) : (
                       <Link href={`/sofor/al/${b.buggy_id}`} className="block rounded-xl border border-slate-200 bg-white p-4 hover:border-sky-500">
                         {body}
                       </Link>
+                    )}
+                    {b.status === "sarjda" && (
+                      <form
+                        action={stopChargingByDriver}
+                        className="mt-1 flex items-end gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3"
+                      >
+                        <input type="hidden" name="buggy_id" value={b.buggy_id} />
+                        <label className="text-sm font-medium text-slate-700">
+                          Şarj yüzdesi (%)
+                          <input
+                            name="sarj"
+                            type="number"
+                            inputMode="numeric"
+                            min={0}
+                            max={100}
+                            defaultValue={100}
+                            required
+                            className="mt-1 block w-24 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base"
+                          />
+                        </label>
+                        <button
+                          type="submit"
+                          className="min-h-11 flex-1 rounded-lg bg-amber-700 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-800"
+                        >
+                          Şarjdan çıkar
+                        </button>
+                      </form>
                     )}
                   </li>
                 );
