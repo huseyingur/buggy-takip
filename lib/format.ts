@@ -49,3 +49,11 @@ export function dayRange(day: string): { from: string; to: string } | null {
 export function daysAgoIso(days: number): string {
   return new Date(Date.now() - days * 86_400_000).toISOString();
 }
+
+// Şarj yüzdesine göre yazı rengi: düşük şarj dikkat çeksin.
+export function batteryTone(pct: number | null | undefined): string {
+  if (pct === null || pct === undefined) return "text-slate-600";
+  if (pct < 30) return "text-red-700 font-semibold";
+  if (pct < 60) return "text-amber-700 font-medium";
+  return "text-emerald-800 font-medium";
+}

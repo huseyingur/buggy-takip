@@ -100,7 +100,7 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
             <Link
               key={f.key}
               href={`/panel/ariza?durum=${f.key}`}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+              className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium ${
                 filter === f.key ? "bg-sky-700 text-white" : "border border-slate-300 bg-white"
               }`}
             >
@@ -111,7 +111,7 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
 
         {(totals ?? []).length > 0 && (
           <details className="rounded-xl border border-slate-200 bg-white p-4">
-            <summary className="cursor-pointer text-sm font-semibold">Buggy başına toplam masraf</summary>
+            <summary className="-my-2 cursor-pointer py-2 text-sm font-semibold">Buggy başına toplam masraf</summary>
             <ul className="mt-3 grid gap-1 text-sm sm:grid-cols-2">
               {totals!.map((t) => (
                 <li key={t.code} className="flex justify-between border-b border-slate-100 py-1">
@@ -202,7 +202,7 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
                             <span className="font-medium">{formatMoney(Number(e.amount))}</span>
                             <form action={deleteExpense}>
                               <input type="hidden" name="expense_id" value={e.id} />
-                              <button type="submit" className="text-xs text-red-600 hover:underline">
+                              <button type="submit" className="min-h-10 px-2 text-sm text-red-700 hover:underline">
                                 sil
                               </button>
                             </form>

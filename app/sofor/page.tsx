@@ -2,8 +2,8 @@ import Link from "next/link";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { Header } from "@/components/header";
 import { requireRole } from "@/lib/auth";
-import { BUGGY_STATUS_LABEL, BUGGY_TYPE_LABEL } from "@/lib/checklist";
-import { formatDateTime, formatDuration, hoursSince } from "@/lib/format";
+import { BUGGY_STATUS_LABEL, BUGGY_TYPE_LABEL, BUGGY_TYPE_STYLE } from "@/lib/checklist";
+import { batteryTone, formatDateTime, formatDuration, hoursSince } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { stopChargingByDriver } from "./actions";
 import { EndTripForm } from "./forms";
@@ -64,7 +64,18 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
     : null;
 
   const { data: boardData } = openTrip ? { data: null } : await supabase.rpc("buggy_board");
-  const buggies = (boardData ?? null) as BoardRow[] | null;
+  // Şoför için sıralama: müsait (şarjı yüksek önce), şarjda (en uzun bekleyen önce), kullanımda, arızalı
+  const ORDER: Record<string, number> = { musait: 0, sarjda: 1, kullanimda: 2, arizali: 3 };
+  const buggies = boardData
+    ? [...(boardData as BoardRow[])].sort((a, b) => {
+        const byStatus = (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9);
+        if (byStatus !== 0) return byStatus;
+        if (a.status === "musait") return (b.battery_pct ?? -1) - (a.battery_pct ?? -1);
+        if (a.status === "sarjda")
+          return new Date(a.charging_started_at ?? 0).getTime() - new Date(b.charging_started_at ?? 0).getTime();
+        return a.code.localeCompare(b.code, "tr", { numeric: true });
+      })
+    : null;
 
   return (
     <>
@@ -135,7 +146,7 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
                         </p>
                       )}
                       {b.status !== "kullanimda" && b.status !== "arizali" && (
-                        <p className="text-xs text-slate-500">
+                        <p className={`text-sm ${b.status === "musait" ? batteryTone(b.battery_pct) : "text-slate-600"}`}>
                           {b.battery_pct === null
                             ? "Şarj bilgisi yok"
                             : `${b.status === "sarjda" ? "Şarja takılırken" : "Son bilinen şarj"}: %${b.battery_pct}${
@@ -152,9 +163,9 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
                 return (
                   <li key={b.buggy_id} className="space-y-1">
                     {disabled ? (
-                      <div className="rounded-xl border border-slate-200 bg-slate-100 p-4 opacity-60">{body}</div>
+                      <div className={`rounded-xl border border-l-8 border-slate-200 bg-slate-100 p-4 opacity-60 ${BUGGY_TYPE_STYLE[b.type]?.border ?? ""}`}>{body}</div>
                     ) : (
-                      <Link href={`/sofor/al/${b.buggy_id}`} className="block rounded-xl border border-slate-200 bg-white p-4 hover:border-sky-500">
+                      <Link href={`/sofor/al/${b.buggy_id}`} className={`block rounded-xl border border-l-8 border-slate-200 bg-white p-4 hover:border-sky-500 ${BUGGY_TYPE_STYLE[b.type]?.border ?? ""}`}>
                         {body}
                       </Link>
                     )}

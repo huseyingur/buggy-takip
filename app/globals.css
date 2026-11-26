@@ -54,3 +54,11 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Onay kutuları ve seçenek düğmeleri parmakla rahat basılsın */
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: #115091;
+}

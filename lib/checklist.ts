@@ -23,3 +23,10 @@ export const BUGGY_STATUS_LABEL: Record<string, string> = {
   sarjda: "Şarjda",
   arizali: "Arızalı",
 };
+
+// Buggy tipi renkleri (kart sol kenarı ve etiket); durum renkleriyle karışmasın diye ayrı tonlar.
+export const BUGGY_TYPE_STYLE: Record<string, { border: string; badge: string }> = {
+  acik: { border: "border-l-teal-500", badge: "bg-teal-100 text-teal-900" },
+  kapali: { border: "border-l-violet-500", badge: "bg-violet-100 text-violet-900" },
+  bagaj: { border: "border-l-stone-400", badge: "bg-stone-200 text-stone-800" },
+};

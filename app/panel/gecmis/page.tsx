@@ -26,7 +26,7 @@ type Trip = {
 };
 
 const selectClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm outline-none focus:border-sky-600";
+  "w-full rounded-lg border border-slate-300 bg-white min-h-11 px-3 py-2 text-base outline-none focus:border-sky-600";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const metadata = { title: "Geçmiş" };
@@ -114,11 +114,11 @@ export default async function GecmisPage(props: PageProps<"/panel/gecmis">) {
             ))}
           </select>
           <input type="date" name="gun" defaultValue={gun} className={selectClass} />
-          <button type="submit" className="rounded-lg bg-sky-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-sky-800">
+          <button type="submit" className="min-h-11 rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800">
             Filtrele
           </button>
           <label className="flex items-center gap-2 text-sm sm:col-span-4">
-            <input type="checkbox" name="eksik" value="1" defaultChecked={eksik} />
+            <input type="checkbox" name="eksik" className="shrink-0" value="1" defaultChecked={eksik} />
             Sadece bitiş bilgisi eksik kayıtlar
           </label>
         </form>

@@ -2,8 +2,8 @@ import Link from "next/link";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { Header } from "@/components/header";
 import { requireRole } from "@/lib/auth";
-import { BUGGY_TYPE_LABEL } from "@/lib/checklist";
-import { daysAgoIso, formatDateTime, formatDuration, hoursSince } from "@/lib/format";
+import { BUGGY_TYPE_LABEL, BUGGY_TYPE_STYLE } from "@/lib/checklist";
+import { batteryTone, daysAgoIso, formatDateTime, formatDuration, hoursSince } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { AlertSeen } from "@/components/alert-seen";
 import { stopCharging } from "./actions";
@@ -36,13 +36,6 @@ const kutular = [
   { key: "musait", label: "Müsait", color: "text-emerald-600" },
 ] as const;
 
-// Buggy tipi renkleri: kart sol kenarı ve etiket
-const typeStyle: Record<string, { border: string; badge: string }> = {
-  acik: { border: "border-l-teal-500", badge: "bg-teal-100 text-teal-900" },
-  kapali: { border: "border-l-violet-500", badge: "bg-violet-100 text-violet-900" },
-  bagaj: { border: "border-l-stone-400", badge: "bg-stone-200 text-stone-800" },
-};
-
 const alertStyle: Record<string, string> = {
   yeni_ariza_kaza: "border-red-200 bg-red-50 text-red-900",
   otomatik_kapanma: "border-amber-200 bg-amber-50 text-amber-900",
@@ -50,10 +43,20 @@ const alertStyle: Record<string, string> = {
   uzun_sarj: "border-amber-200 bg-amber-50 text-amber-900",
 };
 
-function Section({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
+function Section({
+  id,
+  title,
+  count,
+  children,
+}: {
+  id: string;
+  title: string;
+  count: number;
+  children: React.ReactNode;
+}) {
   if (count === 0) return null;
   return (
-    <section className="space-y-2">
+    <section id={id} className="scroll-mt-28 space-y-2">
       <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
         {title} ({count})
       </h2>
@@ -73,11 +76,11 @@ function Card({
 }) {
   return (
     <div
-      className={`rounded-xl border border-l-8 border-slate-200 bg-white p-4 ${typeStyle[b.type]?.border ?? "border-l-slate-300"}`}
+      className={`rounded-xl border border-l-8 border-slate-200 bg-white p-4 ${BUGGY_TYPE_STYLE[b.type]?.border ?? "border-l-slate-300"}`}
     >
       <div className="flex items-center justify-between gap-2">
         <p className="text-lg font-bold">{b.code}</p>
-        <p className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${typeStyle[b.type]?.badge ?? "bg-slate-100"}`}>
+        <p className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${BUGGY_TYPE_STYLE[b.type]?.badge ?? "bg-slate-100"}`}>
           {BUGGY_TYPE_LABEL[b.type]}
         </p>
       </div>
@@ -163,10 +166,14 @@ export default async function PanelPage() {
         <h1 className="sr-only">Buggy durumu</h1>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {kutular.map((k) => (
-            <div key={k.key} className="rounded-xl border border-slate-200 bg-white p-4">
-              <p className="text-sm text-slate-500">{k.label}</p>
+            <a
+              key={k.key}
+              href={`#${k.key}`}
+              className="rounded-xl border border-slate-200 bg-white p-4 hover:bg-slate-50"
+            >
+              <p className="text-sm text-slate-600">{k.label}</p>
               <p className={`mt-1 text-3xl font-bold ${k.color}`}>{counts?.[k.key] ?? 0}</p>
-            </div>
+            </a>
           ))}
         </div>
 
@@ -202,15 +209,17 @@ export default async function PanelPage() {
           </section>
         )}
 
-        <Section title="Müsait (şarjı yüksek olan üstte)" count={musait.length}>
+        <Section id="musait" title="Müsait (şarjı yüksek olan üstte)" count={musait.length}>
           {musait.map((b) => (
             <Card key={b.buggy_id} b={b} faults={faultsOf(b.buggy_id)}>
-              <p className="mt-1 text-sm font-medium text-emerald-800">{batteryText(boardById.get(b.buggy_id))}</p>
+              <p className={`mt-1 text-sm ${batteryTone(boardById.get(b.buggy_id)?.battery_pct)}`}>
+                {batteryText(boardById.get(b.buggy_id))}
+              </p>
             </Card>
           ))}
         </Section>
 
-        <Section title="Kullanımda" count={by("kullanimda").length}>
+        <Section id="kullanimda" title="Kullanımda" count={by("kullanimda").length}>
           {by("kullanimda").map((b) => (
             <Card key={b.buggy_id} b={b} faults={faultsOf(b.buggy_id)}>
               <p className="mt-1 text-sm font-medium text-sky-800">{b.driver_name}</p>
@@ -223,7 +232,7 @@ export default async function PanelPage() {
           ))}
         </Section>
 
-        <Section title="Şarjda (en uzun bekleyen üstte)" count={sarjda.length}>
+        <Section id="sarjda" title="Şarjda (en uzun bekleyen üstte)" count={sarjda.length}>
           {sarjda.map((b) => {
             const h = b.charging_started_at ? hoursSince(b.charging_started_at) : 0;
             const tone = h >= 12 ? "text-red-700" : h >= 8 ? "text-amber-700" : "text-slate-700";
@@ -246,7 +255,7 @@ export default async function PanelPage() {
                       max={100}
                       defaultValue={100}
                       required
-                      className="mt-0.5 block w-20 rounded-lg border border-slate-300 px-2 py-1 text-sm"
+                      className="mt-0.5 block h-10 w-20 rounded-lg border border-slate-300 px-2 text-base"
                     />
                   </label>
                   <button
@@ -261,7 +270,7 @@ export default async function PanelPage() {
           })}
         </Section>
 
-        <Section title="Arızalı / kullanılamaz" count={by("arizali").length}>
+        <Section id="arizali" title="Arızalı / kullanılamaz" count={by("arizali").length}>
           {by("arizali").map((b) => (
             <Card key={b.buggy_id} b={b} faults={faultsOf(b.buggy_id)} />
           ))}
