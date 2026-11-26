@@ -44,3 +44,8 @@ export function dayRange(day: string): { from: string; to: string } | null {
   const to = new Date(from.getTime() + 24 * 3_600_000);
   return { from: from.toISOString(), to: to.toISOString() };
 }
+
+// n gün önceki zaman (ISO). Sunucu tarafında sorgu filtresi için.
+export function daysAgoIso(days: number): string {
+  return new Date(Date.now() - days * 86_400_000).toISOString();
+}

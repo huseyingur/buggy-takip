@@ -7,6 +7,18 @@ import { createClient } from "@/lib/supabase/server";
 export type PanelState = { error?: string; ok?: string; stamp?: number } | undefined;
 
 // Uyarıyı "çözüldü" olarak işaretler.
+// Uyarıları bu kullanıcı için "görüldü" işaretler (diğer supervisorlar kendi ekranında görmeye devam eder).
+export async function markAlertsSeen(ids: string[]): Promise<void> {
+  const me = await requireRole(["admin", "supervisor"]);
+  const valid = ids.filter((i) => /^[0-9a-f-]{36}$/i.test(i)).slice(0, 100);
+  if (valid.length === 0) return;
+
+  const supabase = await createClient();
+  await supabase
+    .from("alert_reads")
+    .upsert(valid.map((alert_id) => ({ alert_id, user_id: me.id })), { onConflict: "alert_id,user_id", ignoreDuplicates: true });
+}
+
 export async function resolveAlert(formData: FormData): Promise<void> {
   const me = await requireRole(["admin", "supervisor"]);
   const id = String(formData.get("alert_id") ?? "");

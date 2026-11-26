@@ -3,9 +3,10 @@ import { AutoRefresh } from "@/components/auto-refresh";
 import { Header } from "@/components/header";
 import { requireRole } from "@/lib/auth";
 import { BUGGY_TYPE_LABEL } from "@/lib/checklist";
-import { formatDateTime, formatDuration, hoursSince } from "@/lib/format";
+import { daysAgoIso, formatDateTime, formatDuration, hoursSince } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
-import { resolveAlert, stopCharging } from "./actions";
+import { AlertSeen } from "@/components/alert-seen";
+import { stopCharging } from "./actions";
 
 type Overview = {
   buggy_id: string;
@@ -34,6 +35,13 @@ const kutular = [
   { key: "arizali", label: "Arızalı", color: "text-red-600" },
   { key: "musait", label: "Müsait", color: "text-emerald-600" },
 ] as const;
+
+// Buggy tipi renkleri: kart sol kenarı ve etiket
+const typeStyle: Record<string, { border: string; badge: string }> = {
+  acik: { border: "border-l-teal-500", badge: "bg-teal-100 text-teal-900" },
+  kapali: { border: "border-l-violet-500", badge: "bg-violet-100 text-violet-900" },
+  bagaj: { border: "border-l-stone-400", badge: "bg-stone-200 text-stone-800" },
+};
 
 const alertStyle: Record<string, string> = {
   yeni_ariza_kaza: "border-red-200 bg-red-50 text-red-900",
@@ -64,10 +72,14 @@ function Card({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
-      <div className="flex items-baseline justify-between gap-2">
+    <div
+      className={`rounded-xl border border-l-8 border-slate-200 bg-white p-4 ${typeStyle[b.type]?.border ?? "border-l-slate-300"}`}
+    >
+      <div className="flex items-center justify-between gap-2">
         <p className="text-lg font-bold">{b.code}</p>
-        <p className="text-xs text-slate-500">{BUGGY_TYPE_LABEL[b.type]}</p>
+        <p className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${typeStyle[b.type]?.badge ?? "bg-slate-100"}`}>
+          {BUGGY_TYPE_LABEL[b.type]}
+        </p>
       </div>
       {children}
       {faults.length > 0 && (
@@ -103,6 +115,7 @@ export default async function PanelPage() {
       .from("alerts")
       .select("id, type, message, created_at, trip_id")
       .is("resolved_at", null)
+      .gte("created_at", daysAgoIso(7))
       .order("created_at", { ascending: false })
       .limit(50),
     supabase.from("buggy_overview").select("*").order("code"),
@@ -114,6 +127,14 @@ export default async function PanelPage() {
       .order("occurred_at"),
   ]);
 
+  // Bu kullanıcının daha önce gördüğü uyarılar listeden çıkarılır
+  const alertIds = (alerts ?? []).map((a) => a.id);
+  const { data: reads } = alertIds.length
+    ? await supabase.from("alert_reads").select("alert_id").in("alert_id", alertIds)
+    : { data: [] as { alert_id: string }[] };
+  const seen = new Set((reads ?? []).map((r) => r.alert_id));
+  const newAlerts = (alerts ?? []).filter((a) => !seen.has(a.id));
+
   const boardById = new Map(((board ?? []) as Board[]).map((g) => [g.buggy_id, g]));
   const faultsBy = new Map<string, OpenIncident[]>();
   for (const f of (openIncidents ?? []) as OpenIncident[]) {
@@ -123,6 +144,11 @@ export default async function PanelPage() {
 
   const list = (overview ?? []) as Overview[];
   const by = (s: Overview["status"]) => list.filter((b) => b.status === s);
+
+  // Müsaitler: bilinen şarj yüzdesi yüksek olan üstte, bilgisi olmayanlar en altta
+  const musait = by("musait").sort(
+    (a, b) => (boardById.get(b.buggy_id)?.battery_pct ?? -1) - (boardById.get(a.buggy_id)?.battery_pct ?? -1),
+  );
 
   const sarjda = by("sarjda").sort(
     (a, b) =>
@@ -144,13 +170,13 @@ export default async function PanelPage() {
           ))}
         </div>
 
-        {(alerts ?? []).length > 0 && (
+        {newAlerts.length > 0 && (
           <section className="space-y-2">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-              Uyarılar ({alerts!.length})
+              Yeni uyarılar ({newAlerts.length})
             </h2>
             <ul className="space-y-2">
-              {alerts!.map((a) => (
+              {newAlerts.map((a) => (
                 <li
                   key={a.id}
                   className={`flex items-start justify-between gap-3 rounded-xl border p-3 ${alertStyle[a.type] ?? ""}`}
@@ -168,21 +194,21 @@ export default async function PanelPage() {
                         Düzelt
                       </Link>
                     )}
-                    <form action={resolveAlert}>
-                      <input type="hidden" name="alert_id" value={a.id} />
-                      <button
-                        type="submit"
-                        className="whitespace-nowrap rounded-lg min-h-10 border border-current px-3 py-1.5 text-sm font-semibold"
-                      >
-                        Çözüldü
-                      </button>
-                    </form>
                   </div>
                 </li>
               ))}
             </ul>
+            <AlertSeen ids={newAlerts.map((a) => a.id)} />
           </section>
         )}
+
+        <Section title="Müsait (şarjı yüksek olan üstte)" count={musait.length}>
+          {musait.map((b) => (
+            <Card key={b.buggy_id} b={b} faults={faultsOf(b.buggy_id)}>
+              <p className="mt-1 text-sm font-medium text-emerald-800">{batteryText(boardById.get(b.buggy_id))}</p>
+            </Card>
+          ))}
+        </Section>
 
         <Section title="Kullanımda" count={by("kullanimda").length}>
           {by("kullanimda").map((b) => (
@@ -238,14 +264,6 @@ export default async function PanelPage() {
         <Section title="Arızalı / kullanılamaz" count={by("arizali").length}>
           {by("arizali").map((b) => (
             <Card key={b.buggy_id} b={b} faults={faultsOf(b.buggy_id)} />
-          ))}
-        </Section>
-
-        <Section title="Müsait" count={by("musait").length}>
-          {by("musait").map((b) => (
-            <Card key={b.buggy_id} b={b} faults={faultsOf(b.buggy_id)}>
-              <p className="mt-1 text-sm font-medium text-emerald-800">{batteryText(boardById.get(b.buggy_id))}</p>
-            </Card>
           ))}
         </Section>
 
