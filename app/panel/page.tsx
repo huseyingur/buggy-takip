@@ -41,6 +41,7 @@ const alertStyle: Record<string, string> = {
   otomatik_kapanma: "border-amber-200 bg-amber-50 text-amber-900",
   uzun_kullanim: "border-amber-200 bg-amber-50 text-amber-900",
   uzun_sarj: "border-amber-200 bg-amber-50 text-amber-900",
+  cagri_bekliyor: "border-red-200 bg-red-50 text-red-900",
 };
 
 function Section({
@@ -199,6 +200,14 @@ export default async function PanelPage() {
                         className="whitespace-nowrap rounded-lg bg-white/70 inline-flex min-h-10 items-center px-3 py-1.5 text-sm font-semibold underline"
                       >
                         Düzelt
+                      </Link>
+                    )}
+                    {a.type === "cagri_bekliyor" && (
+                      <Link
+                        href="/panel/cagrilar"
+                        className="whitespace-nowrap rounded-lg bg-white/70 inline-flex min-h-10 items-center px-3 py-1.5 text-sm font-semibold underline"
+                      >
+                        Çağrılar
                       </Link>
                     )}
                   </div>

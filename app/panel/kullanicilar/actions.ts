@@ -15,7 +15,7 @@ function validateSecret(role: string, secret: string): string | null {
   return secret.length >= 8 ? null : "Şifre en az 8 karakter olmalı.";
 }
 
-// Yeni şoför veya supervisor oluşturur (yalnızca admin).
+// Yeni şoför, supervisor veya resepsiyon kullanıcısı oluşturur (yalnızca admin).
 export async function createUser(
   _prev: ActionState,
   formData: FormData,
@@ -34,7 +34,7 @@ export async function createUser(
     };
   }
   if (!fullName) return { error: "Ad soyad gerekli." };
-  if (role !== "driver" && role !== "supervisor") {
+  if (role !== "driver" && role !== "supervisor" && role !== "reception") {
     return { error: "Geçersiz rol." };
   }
   const secretError = validateSecret(role, secret);

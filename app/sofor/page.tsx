@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AutoRefresh } from "@/components/auto-refresh";
+import { RideSection } from "@/components/ride-section";
 import { Header } from "@/components/header";
 import { requireRole } from "@/lib/auth";
 import { BUGGY_STATUS_LABEL, BUGGY_TYPE_LABEL, BUGGY_TYPE_STYLE } from "@/lib/checklist";
@@ -80,7 +81,7 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
   return (
     <>
       <Header profile={profile} />
-      {!openTrip && <AutoRefresh seconds={60} />}
+      <AutoRefresh seconds={openTrip && profile.role === "driver" ? 8 : 60} />
       <main className="mx-auto w-full max-w-md flex-1 space-y-5 px-4 py-6">
         {notice && (
           <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
@@ -90,6 +91,7 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
 
         {openTrip ? (
           <>
+            <h1 className="sr-only">Buggy ve çağrılar</h1>
             <section className="rounded-xl border border-sky-200 bg-sky-50 p-4">
               <p className="text-sm text-sky-800">Şu an kullandığınız buggy</p>
               <p className="text-2xl font-bold">{buggyRel?.code}</p>
@@ -98,6 +100,8 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
                 Başlangıç: {openTrip.start_km} km, %{openTrip.start_battery_pct}
               </p>
             </section>
+
+            {profile.role === "driver" && <RideSection userId={profile.id} />}
 
             <section>
               <h2 className="mb-3 text-lg font-semibold">Buggy&apos;yi bırak</h2>

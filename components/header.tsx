@@ -7,24 +7,35 @@ const roleLabel = {
   admin: "Admin",
   supervisor: "Supervisor",
   driver: "Şoför",
+  reception: "Resepsiyon",
 } as const;
 
 const staffItems: NavItem[] = [
   { href: "/panel", label: "Panel" },
   { href: "/panel/ariza", label: "Arıza/Kaza" },
   { href: "/sofor/ariza", label: "Arıza/Kaza Gir" },
+  { href: "/panel/cagrilar", label: "Çağrılar" },
   { href: "/panel/gecmis", label: "Geçmiş" },
 ];
 
 const adminItems: NavItem[] = [
   { href: "/panel/buggyler", label: "Buggyler" },
   { href: "/panel/depolama", label: "Depolama" },
+  { href: "/panel/cagri-ayarlari", label: "Çağrı Ayarları" },
   { href: "/panel/kullanicilar", label: "Kullanıcılar" },
 ];
 
+const receptionItems: NavItem[] = [{ href: "/cagri", label: "Buggy Çağır" }];
+
 export function Header({ profile }: { profile: Profile }) {
-  const isStaff = profile.role !== "driver";
-  const items = profile.role === "admin" ? [...staffItems, ...adminItems] : staffItems;
+  const items =
+    profile.role === "admin"
+      ? [...staffItems, ...adminItems]
+      : profile.role === "supervisor"
+        ? staffItems
+        : profile.role === "reception"
+          ? receptionItems
+          : [];
 
   return (
     <header className="sticky top-0 z-10 border-b border-slate-200 bg-white">
@@ -47,7 +58,7 @@ export function Header({ profile }: { profile: Profile }) {
         </form>
       </div>
 
-      {isStaff && <NavLinks items={items} />}
+      {items.length > 0 && <NavLinks items={items} />}
     </header>
   );
 }

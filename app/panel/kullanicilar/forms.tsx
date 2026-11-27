@@ -73,6 +73,7 @@ export function CreateUserForm() {
           >
             <option value="driver">Şoför</option>
             <option value="supervisor">Supervisor</option>
+            <option value="reception">Resepsiyon</option>
           </select>
         </div>
         <div>

@@ -57,3 +57,8 @@ export function batteryTone(pct: number | null | undefined): string {
   if (pct < 60) return "text-amber-700 font-medium";
   return "text-emerald-800 font-medium";
 }
+
+// n dakika önceki zaman (ISO).
+export function minutesAgoIso(minutes: number): string {
+  return new Date(Date.now() - minutes * 60_000).toISOString();
+}

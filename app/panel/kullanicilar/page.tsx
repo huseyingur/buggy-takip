@@ -8,6 +8,7 @@ const roleLabel: Record<string, string> = {
   admin: "Admin",
   supervisor: "Supervisor",
   driver: "Şoför",
+  reception: "Resepsiyon",
 };
 
 export const metadata = { title: "Kullanıcılar" };

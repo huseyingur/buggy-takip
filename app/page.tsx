@@ -7,5 +7,6 @@ export default async function Home() {
   if (!profile) redirect("/giris");
 
   if (profile.role === "driver") redirect("/sofor");
+  if (profile.role === "reception") redirect("/cagri");
   redirect("/panel");
 }
