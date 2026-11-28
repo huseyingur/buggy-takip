@@ -7,7 +7,7 @@ export default async function GirisPage(props: PageProps<"/giris">) {
   const { next } = await props.searchParams;
 
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-5 py-10">
+    <main id="icerik" className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-5 py-10">
       <Image
         src="/logo-full.png"
         alt="Grand Sapphire Resort & Casino"

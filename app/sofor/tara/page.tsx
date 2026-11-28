@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/components/back-link";
 import { Header } from "@/components/header";
 import { requireRole } from "@/lib/auth";
 import { Scanner } from "./scanner";
@@ -9,10 +9,8 @@ export default async function TaraPage() {
   return (
     <>
       <Header profile={profile} />
-      <main className="mx-auto w-full max-w-md flex-1 space-y-4 px-4 py-6">
-        <Link href="/sofor" className="text-sm font-medium text-sky-700">
-          ← Buggy listesi
-        </Link>
+      <main id="icerik" className="mx-auto w-full max-w-md flex-1 space-y-4 px-4 py-6">
+        <BackLink href="/sofor">Buggy listesi</BackLink>
         <h1 className="page-title">QR okut</h1>
         <Scanner />
       </main>

@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { headers } from "next/headers";
 import QRCode from "qrcode";
+import { BackLink } from "@/components/back-link";
 import { Header } from "@/components/header";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -38,11 +38,9 @@ export default async function QrSayfasi() {
       <div className="print:hidden">
         <Header profile={profile} />
       </div>
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-6 print:max-w-none print:p-0">
+      <main id="icerik" className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-6 print:max-w-none print:p-0">
         <div className="space-y-3 print:hidden">
-          <Link href="/panel/buggyler" className="text-sm font-medium text-sky-700">
-            ← Buggyler
-          </Link>
+          <BackLink href="/panel/buggyler">Buggyler</BackLink>
           <h1 className="page-title">Buggy QR etiketleri</h1>
           <p className="text-sm text-slate-600">
             QR kodlar şu adrese bağlanır: <span className="font-mono">{origin}</span>. Adres sonradan

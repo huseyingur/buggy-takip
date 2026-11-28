@@ -20,7 +20,7 @@ export default async function DepolamaPage() {
   return (
     <>
       <Header profile={profile} />
-      <main className="mx-auto w-full max-w-3xl flex-1 space-y-5 px-4 py-6">
+      <main id="icerik" className="mx-auto w-full max-w-3xl flex-1 space-y-5 px-4 py-6">
         <h1 className="page-title">Fotoğraf depolama</h1>
 
         <section className="card space-y-3 p-4">

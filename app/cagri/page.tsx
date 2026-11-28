@@ -27,7 +27,7 @@ export default async function CagriPage() {
     <>
       <Header profile={profile} />
       <AutoRefresh seconds={10} />
-      <main className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-4 py-6">
+      <main id="icerik" className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-4 py-6">
         <h1 className="page-title">Buggy Çağır</h1>
 
         {(stops ?? []).length === 0 ? (

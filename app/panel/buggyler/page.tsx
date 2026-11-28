@@ -20,7 +20,7 @@ export default async function BuggylerPage() {
   return (
     <>
       <Header profile={profile} />
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-6">
+      <main id="icerik" className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="page-title">Buggyler</h1>
           <Link

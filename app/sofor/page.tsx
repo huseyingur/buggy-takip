@@ -4,6 +4,7 @@ import { RideSection } from "@/components/ride-section";
 import { BatteryMeter } from "@/components/battery-meter";
 import { Header } from "@/components/header";
 import { StatusBadge } from "@/components/status-badge";
+import { TypeFilter, parseType } from "@/components/type-filter";
 import { requireRole } from "@/lib/auth";
 import { BUGGY_TYPE_LABEL, BUGGY_TYPE_STYLE } from "@/lib/checklist";
 import { batteryTone, formatDateTime, formatDuration, hoursSince } from "@/lib/format";
@@ -20,6 +21,13 @@ type BoardRow = {
   battery_pct: number | null;
   battery_at: string | null;
 };
+
+const GROUPS = [
+  { status: "musait", title: "Müsait", collapsed: false },
+  { status: "sarjda", title: "Şarjda", collapsed: false },
+  { status: "kullanimda", title: "Kullanımda", collapsed: true },
+  { status: "arizali", title: "Arızalı", collapsed: true },
+] as const;
 
 const notices: Record<string, string> = {
   birakildi: "Buggy bırakıldı, teşekkürler.",
@@ -40,7 +48,8 @@ export const metadata = { title: "Buggy" };
 
 export default async function SoforPage(props: PageProps<"/sofor">) {
   const profile = await requireRole(["driver", "supervisor", "admin"]);
-  const { bildirim } = await props.searchParams;
+  const { bildirim, tur } = await props.searchParams;
+  const typeFilter = parseType(tur);
   const notice = typeof bildirim === "string" ? notices[bildirim] : undefined;
 
   const supabase = await createClient();
@@ -63,7 +72,7 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
   // Şoför için sıralama: müsait (şarjı yüksek önce), şarjda (en uzun bekleyen önce), kullanımda, arızalı
   const ORDER: Record<string, number> = { musait: 0, sarjda: 1, kullanimda: 2, arizali: 3 };
   const buggies = boardData
-    ? [...(boardData as BoardRow[])].sort((a, b) => {
+    ? [...(boardData as BoardRow[])].filter((b) => !typeFilter || b.type === typeFilter).sort((a, b) => {
         const byStatus = (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9);
         if (byStatus !== 0) return byStatus;
         if (a.status === "musait") return (b.battery_pct ?? -1) - (a.battery_pct ?? -1);
@@ -77,7 +86,7 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
     <>
       <Header profile={profile} />
       <AutoRefresh seconds={openTrip && profile.role === "driver" ? 8 : 60} />
-      <main className="mx-auto w-full max-w-md flex-1 space-y-5 px-4 py-6">
+      <main id="icerik" className="mx-auto w-full max-w-md flex-1 space-y-5 px-4 py-6">
         {notice && (
           <p className="notice notice-ok">
             {notice}
@@ -123,82 +132,110 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
             </Link>
 
             <h1 className="eyebrow">veya listeden seçin</h1>
+            <TypeFilter basePath="/sofor" current={typeFilter} />
 
-            {(buggies ?? []).length === 0 && (
+            {(boardData ?? []).length === 0 && (
               <p className="empty">Henüz tanımlı buggy yok. Supervisor ile görüşün.</p>
             )}
+            {(boardData ?? []).length > 0 && (buggies ?? []).length === 0 && (
+              <p className="empty">Bu türde buggy yok. &quot;Tümü&quot; seçeneğine dokunun.</p>
+            )}
 
-            <ul className="space-y-2">
-              {(buggies ?? []).map((b) => {
-                const disabled = b.status === "arizali";
-                const body = (
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-lg font-bold tracking-tight">{b.code}</p>
-                      <p className="text-sm text-slate-500">{BUGGY_TYPE_LABEL[b.type]}</p>
-                      {b.status === "sarjda" && b.charging_started_at && (
-                        <p className="mt-1 text-sm font-medium text-amber-700">
-                          {formatDuration(hoursSince(b.charging_started_at))}dir şarjda
-                          <span className="font-normal text-slate-500">
-                            {" "}
-                            (başlangıç: {formatDateTime(b.charging_started_at)})
-                          </span>
-                        </p>
-                      )}
-                      {b.status !== "kullanimda" && b.status !== "arizali" && (
-                        <p className={`num text-sm ${b.status === "musait" ? batteryTone(b.battery_pct) : "text-slate-600"}`}>
-                          {b.battery_pct === null
-                            ? "Şarj bilgisi yok"
-                            : `${b.status === "sarjda" ? "Şarja takılırken" : "Son bilinen şarj"}: %${b.battery_pct}${
-                                b.status === "musait" && b.battery_at ? ` (${formatDateTime(b.battery_at)})` : ""
-                              }`}
-                        </p>
-                      )}
-                      {b.status !== "kullanimda" && b.status !== "arizali" && <BatteryMeter pct={b.battery_pct} className="mt-2 max-w-40" />}
+            {GROUPS.map((g) => {
+              const items = (buggies ?? []).filter((b) => b.status === g.status);
+              if (items.length === 0) return null;
+              const list = (
+                <ul className="space-y-2">
+              {items.map((b) => {
+                  const disabled = b.status === "arizali";
+                  const body = (
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-lg font-bold tracking-tight">{b.code}</p>
+                        <p className="text-sm text-slate-500">{BUGGY_TYPE_LABEL[b.type]}</p>
+                        {b.status === "sarjda" && b.charging_started_at && (
+                          <p className="mt-1 text-sm font-medium text-amber-700">
+                            {formatDuration(hoursSince(b.charging_started_at))}dir şarjda
+                            <span className="font-normal text-slate-500">
+                              {" "}
+                              (başlangıç: {formatDateTime(b.charging_started_at)})
+                            </span>
+                          </p>
+                        )}
+                        {b.status !== "kullanimda" && b.status !== "arizali" && (
+                          <p className={`num text-sm ${b.status === "musait" ? batteryTone(b.battery_pct) : "text-slate-600"}`}>
+                            {b.battery_pct === null
+                              ? "Şarj bilgisi yok"
+                              : `${b.status === "sarjda" ? "Şarja takılırken" : "Son bilinen şarj"}: %${b.battery_pct}${
+                                  b.status === "musait" && b.battery_at ? ` (${formatDateTime(b.battery_at)})` : ""
+                                }`}
+                          </p>
+                        )}
+                        {b.status !== "kullanimda" && b.status !== "arizali" && <BatteryMeter pct={b.battery_pct} className="mt-2 max-w-40" />}
+                      </div>
+                      <StatusBadge status={b.status} />
                     </div>
-                    <StatusBadge status={b.status} />
-                  </div>
-                );
-                return (
-                  <li key={b.buggy_id} className="space-y-1">
-                    {disabled ? (
-                      <div className={`card border-l-4 bg-slate-50 p-4 opacity-60 ${BUGGY_TYPE_STYLE[b.type]?.border ?? ""}`}>{body}</div>
-                    ) : (
-                      <Link href={`/sofor/al/${b.buggy_id}`} className={`card card-link block border-l-4 p-4 ${BUGGY_TYPE_STYLE[b.type]?.border ?? ""}`}>
-                        {body}
-                      </Link>
-                    )}
-                    {b.status === "sarjda" && (
-                      <form
-                        action={stopChargingByDriver}
-                        className="mt-1.5 flex items-end gap-2 rounded-2xl border border-amber-200 bg-amber-50/70 p-3"
-                      >
-                        <input type="hidden" name="buggy_id" value={b.buggy_id} />
-                        <label className="text-sm font-medium text-slate-700">
-                          Şarj yüzdesi (%)
-                          <input
-                            name="sarj"
-                            type="number"
-                            inputMode="numeric"
-                            min={0}
-                            max={100}
-                            defaultValue={100}
-                            required
-                            className="input mt-1 block !w-24"
-                          />
-                        </label>
-                        <button
-                          type="submit"
-                          className="btn btn-warn flex-1"
+                  );
+                  return (
+                    <li key={b.buggy_id} className="space-y-1">
+                      {disabled ? (
+                        <div className={`card border-l-4 bg-slate-50 p-4 opacity-60 ${BUGGY_TYPE_STYLE[b.type]?.border ?? ""}`}>{body}</div>
+                      ) : (
+                        <Link href={`/sofor/al/${b.buggy_id}`} className={`card card-link block border-l-4 p-4 ${BUGGY_TYPE_STYLE[b.type]?.border ?? ""}`}>
+                          {body}
+                        </Link>
+                      )}
+                      {b.status === "sarjda" && (
+                        <form
+                          action={stopChargingByDriver}
+                          className="mt-1.5 flex items-end gap-2 rounded-2xl border border-amber-200 bg-amber-50/70 p-3"
                         >
-                          Şarjdan çıkar
-                        </button>
-                      </form>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+                          <input type="hidden" name="buggy_id" value={b.buggy_id} />
+                          <label className="text-sm font-medium text-slate-700">
+                            Şarj yüzdesi (%)
+                            <input
+                              name="sarj"
+                              type="number"
+                              inputMode="numeric"
+                              min={0}
+                              max={100}
+                              defaultValue={100}
+                              required
+                              className="input mt-1 block !w-24"
+                            />
+                          </label>
+                          <button
+                            type="submit"
+                            className="btn btn-warn flex-1"
+                          >
+                            Şarjdan çıkar
+                          </button>
+                        </form>
+                      )}
+                    </li>
+                  );
+                })}
+                </ul>
+              );
+              return g.collapsed ? (
+                <details key={g.status} className="group">
+                  <summary className="eyebrow flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-1 [&::-webkit-details-marker]:hidden">
+                    <span>
+                      {g.title} <span className="num text-slate-400">({items.length})</span>
+                    </span>
+                    <span aria-hidden className="text-slate-400 transition group-open:rotate-180">▾</span>
+                  </summary>
+                  <div className="mt-2">{list}</div>
+                </details>
+              ) : (
+                <section key={g.status} className="space-y-2">
+                  <h2 className="eyebrow">
+                    {g.title} <span className="num text-slate-400">({items.length})</span>
+                  </h2>
+                  {list}
+                </section>
+              );
+            })}
 
             <KullanimdaNotu buggies={buggies} />
 

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/components/back-link";
 import { Header } from "@/components/header";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -21,10 +21,8 @@ export default async function ArizaPage(props: PageProps<"/sofor/ariza">) {
   return (
     <>
       <Header profile={profile} />
-      <main className="mx-auto w-full max-w-md flex-1 space-y-4 px-4 py-6">
-        <Link href={profile.role === "driver" ? "/sofor" : "/panel"} className="-ml-2 inline-flex min-h-11 items-center px-2 text-sm font-medium text-sky-700">
-          ← Geri
-        </Link>
+      <main id="icerik" className="mx-auto w-full max-w-md flex-1 space-y-4 px-4 py-6">
+        <BackLink href={profile.role === "driver" ? "/sofor" : "/panel"}>Geri</BackLink>
         <h1 className="page-title">Arıza / kaza bildir</h1>
         <IncidentForm buggies={buggies ?? []} defaultBuggyId={defaultBuggyId} userId={profile.id} />
       </main>

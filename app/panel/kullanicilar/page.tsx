@@ -26,7 +26,7 @@ export default async function KullanicilarPage() {
   return (
     <>
       <Header profile={me} />
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-6">
+      <main id="icerik" className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-6">
         <h1 className="page-title">Kullanıcılar</h1>
 
         <CreateUserForm />

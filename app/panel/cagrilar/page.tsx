@@ -55,7 +55,7 @@ export default async function CagrilarPage(props: PageProps<"/panel/cagrilar">) 
     <>
       <Header profile={profile} />
       <AutoRefresh seconds={10} />
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-6">
+      <main id="icerik" className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="page-title">Çağrılar</h1>
           <Link

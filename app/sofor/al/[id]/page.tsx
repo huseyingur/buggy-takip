@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import Link from "next/link";
+import { BackLink } from "@/components/back-link";
 import { Header } from "@/components/header";
 import { requireRole } from "@/lib/auth";
 import { BUGGY_TYPE_LABEL } from "@/lib/checklist";
@@ -32,10 +32,8 @@ export default async function BuggyAlPage(props: PageProps<"/sofor/al/[id]">) {
   return (
     <>
       <Header profile={profile} />
-      <main className="mx-auto w-full max-w-md flex-1 space-y-4 px-4 py-6">
-        <Link href="/sofor" className="text-sm font-medium text-sky-700">
-          ← Buggy listesi
-        </Link>
+      <main id="icerik" className="mx-auto w-full max-w-md flex-1 space-y-4 px-4 py-6">
+        <BackLink href="/sofor">Buggy listesi</BackLink>
         <div>
           <h1 className="text-2xl font-bold">{buggy.code}</h1>
           <p className="text-sm text-slate-500">{BUGGY_TYPE_LABEL[buggy.type]}</p>

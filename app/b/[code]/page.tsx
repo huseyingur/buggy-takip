@@ -27,7 +27,7 @@ export default async function QrYonlendirme(props: PageProps<"/b/[code]">) {
   if (data) redirect(`/sofor/al/${data.id}`);
 
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-4 px-5 py-10 text-center">
+    <main id="icerik" className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-4 px-5 py-10 text-center">
       <h1 className="page-title">Buggy bulunamadı</h1>
       <p className="text-sm text-slate-600">
         Bu QR koduna ait aktif bir buggy yok. Listeden seçmeyi deneyin veya supervisor&apos;a haber verin.

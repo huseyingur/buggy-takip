@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { BatteryMeter } from "@/components/battery-meter";
 import { Header } from "@/components/header";
+import { TypeFilter, parseType } from "@/components/type-filter";
 import { requireRole } from "@/lib/auth";
 import { BUGGY_TYPE_LABEL, BUGGY_TYPE_STYLE } from "@/lib/checklist";
 import { batteryTone, daysAgoIso, formatDateTime, formatDuration, hoursSince } from "@/lib/format";
@@ -110,8 +111,9 @@ function batteryText(g: Board | undefined) {
 
 export const metadata = { title: "Panel" };
 
-export default async function PanelPage() {
+export default async function PanelPage(props: PageProps<"/panel">) {
   const profile = await requireRole(["admin", "supervisor"]);
+  const typeFilter = parseType((await props.searchParams).tur);
   const supabase = await createClient();
 
   const [{ data: counts }, { data: alerts }, { data: overview }, { data: board }, { data: openIncidents }] = await Promise.all([
@@ -147,7 +149,7 @@ export default async function PanelPage() {
   }
   const faultsOf = (id: string) => faultsBy.get(id) ?? [];
 
-  const list = (overview ?? []) as Overview[];
+  const list = ((overview ?? []) as Overview[]).filter((b) => !typeFilter || b.type === typeFilter);
   const by = (s: Overview["status"]) => list.filter((b) => b.status === s);
 
   // Müsaitler: bilinen şarj yüzdesi yüksek olan üstte, bilgisi olmayanlar en altta
@@ -164,7 +166,7 @@ export default async function PanelPage() {
     <>
       <Header profile={profile} />
       <AutoRefresh seconds={60} />
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-6">
+      <main id="icerik" className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-6">
         <h1 className="sr-only">Buggy durumu</h1>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {kutular.map((k) => (
@@ -221,6 +223,8 @@ export default async function PanelPage() {
             <AlertSeen ids={newAlerts.map((a) => a.id)} />
           </section>
         )}
+
+        <TypeFilter basePath="/panel" current={typeFilter} />
 
         <Section id="musait" title="Müsait (şarjı yüksek olan üstte)" count={musait.length}>
           {musait.map((b) => (

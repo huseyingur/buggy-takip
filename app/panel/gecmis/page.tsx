@@ -88,7 +88,7 @@ export default async function GecmisPage(props: PageProps<"/panel/gecmis">) {
   return (
     <>
       <Header profile={profile} />
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-6">
+      <main id="icerik" className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-6">
         <h1 className="page-title">Kullanım geçmişi</h1>
 
         {(eksikSayisi ?? 0) > 0 && !eksik && (
