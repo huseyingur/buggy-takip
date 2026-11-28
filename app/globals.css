@@ -179,3 +179,15 @@ input[type="radio"] {
     @apply bg-amber-50 text-amber-900 ring-amber-200;
   }
 }
+
+/* Sol menü olan sayfalarda içerik menünün sağına kayar (yalnızca masaüstü, yazdırmada değil). */
+@media (min-width: 1024px) {
+  body:has(.app-sidebar) {
+    padding-left: 16rem;
+  }
+}
+@media print {
+  body:has(.app-sidebar) {
+    padding-left: 0;
+  }
+}

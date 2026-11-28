@@ -2,44 +2,49 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { NavIcon } from "@/components/nav-icons";
 
-export type NavItem = { href: string; label: string };
+export type NavItem = { href: string; label: string; group?: string };
 
-// Üst menü: bulunulan sayfa alt çizgiyle vurgulanır ve ekran okuyuculara bildirilir.
-export function NavLinks({ items }: { items: NavItem[] }) {
+// Dikey menü: sol kenarda (masaüstü) ve açılır çekmecede (telefon) aynı liste kullanılır.
+export function NavLinks({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
   const pathname = usePathname();
-  const navRef = useRef<HTMLElement>(null);
-
-  // Dar ekranda menü kaydırılabilir; bulunulan sekme görünür kalsın.
-  useEffect(() => {
-    navRef.current?.querySelector("[aria-current]")?.scrollIntoView({ inline: "center", block: "nearest" });
-  }, [pathname]);
+  const groups = [...new Set(items.map((i) => i.group ?? ""))];
 
   return (
-    <nav
-      ref={navRef}
-      aria-label="Ana menü"
-      className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-3 text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-    >
-      {items.map((item) => {
-        const active =
-          item.href === "/panel" ? pathname === "/panel" : pathname === item.href || pathname.startsWith(`${item.href}/`);
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className={`relative inline-flex min-h-11 items-center whitespace-nowrap px-3 font-medium transition-colors ${
-              active
-                ? "text-sky-800 after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-sky-700"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            {item.label}
-          </Link>
-        );
-      })}
+    <nav aria-label="Ana menü" className="space-y-5">
+      {groups.map((group) => (
+        <div key={group || "main"}>
+          {group && <p className="eyebrow mb-1.5 px-3">{group}</p>}
+          <ul className="space-y-0.5">
+            {items
+              .filter((i) => (i.group ?? "") === group)
+              .map((item) => {
+                const active =
+                  item.href === "/panel"
+                    ? pathname === "/panel"
+                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={onNavigate}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors ${
+                        active
+                          ? "bg-sky-50 text-sky-800 ring-1 ring-inset ring-sky-100"
+                          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      }`}
+                    >
+                      <NavIcon href={item.href} className={`h-[18px] w-[18px] shrink-0 ${active ? "text-sky-700" : "text-slate-400"}`} />
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+          </ul>
+        </div>
+      ))}
     </nav>
   );
 }
