@@ -20,7 +20,7 @@ export default async function CagriAyarlariPage() {
     <>
       <Header profile={profile} />
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-6">
-        <h1 className="text-xl font-bold">Çağrı ayarları</h1>
+        <h1 className="page-title">Çağrı ayarları</h1>
 
         <SettingsForm
           mode={get("ride_dispatch_mode", "hepsine")}
@@ -28,7 +28,7 @@ export default async function CagriAyarlariPage() {
           alertMinutes={get("ride_alert_minutes", "3")}
         />
 
-        <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+        <section className="card space-y-3 p-4">
           <h2 className="font-semibold">Duraklar</h2>
           <ul className="divide-y divide-slate-100">
             {(stops ?? []).map((s) => (
@@ -42,7 +42,7 @@ export default async function CagriAyarlariPage() {
                   <input type="hidden" name="active" value={String(!s.is_active)} />
                   <button
                     type="submit"
-                    className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm font-medium hover:bg-slate-100"
+                    className="btn btn-secondary btn-sm"
                   >
                     {s.is_active ? "Pasif yap" : "Aktif yap"}
                   </button>

@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { addExpense, type PanelState } from "../actions";
 
 const inputClass =
-  "w-full rounded-lg border border-slate-300 bg-white min-h-11 px-3 py-2 text-base outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200";
+  "input";
 
 export function AddExpenseForm({ incidentId, today }: { incidentId: string; today: string }) {
   const [state, action, pending] = useActionState<PanelState, FormData>(
@@ -28,7 +28,7 @@ export function AddExpenseForm({ incidentId, today }: { incidentId: string; toda
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-sky-700 min-h-11 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-60"
+          className="btn btn-primary"
         >
           {pending ? "..." : "Masraf ekle"}
         </button>

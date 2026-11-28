@@ -57,16 +57,16 @@ export default async function CagrilarPage(props: PageProps<"/panel/cagrilar">) 
       <AutoRefresh seconds={10} />
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-xl font-bold">Çağrılar</h1>
+          <h1 className="page-title">Çağrılar</h1>
           <Link
             href="/cagri"
-            className="inline-flex min-h-11 items-center rounded-lg bg-sky-700 px-4 text-sm font-semibold text-white hover:bg-sky-800"
+            className="btn btn-primary"
           >
             + Buggy çağır
           </Link>
         </div>
 
-        <p className="rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-700">
+        <p className="notice notice-info">
           Dağıtım yöntemi: <strong>{dispatchLabel(modeRow?.value)}</strong>
           {profile.role === "admin" && (
             <>
@@ -92,7 +92,7 @@ export default async function CagrilarPage(props: PageProps<"/panel/cagrilar">) 
                   <input type="hidden" name="ride_id" value={r.id} />
                   <button
                     type="submit"
-                    className="min-h-10 rounded-lg border border-red-300 px-3 text-sm font-semibold text-red-700 hover:bg-red-50"
+                    className="btn btn-danger-outline btn-sm"
                   >
                     İptal et
                   </button>
@@ -123,7 +123,7 @@ export default async function CagrilarPage(props: PageProps<"/panel/cagrilar">) 
           </div>
           <dl className="grid grid-cols-2 gap-3 md:grid-cols-3">
             {stats.map((s) => (
-              <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-3">
+              <div key={s.label} className="card p-3">
                 <dt className="text-xs text-slate-600">{s.label}</dt>
                 <dd className="mt-1 text-xl font-bold">{s.value}</dd>
               </div>

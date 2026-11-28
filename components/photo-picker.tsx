@@ -135,7 +135,7 @@ export function PhotoPicker({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="w-full rounded-lg border border-dashed border-slate-400 py-3 text-base font-medium text-slate-700 hover:bg-slate-100"
+          className="btn btn-secondary btn-lg border-dashed"
         >
           Fotoğraf çek / ekle
         </button>

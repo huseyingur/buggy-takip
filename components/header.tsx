@@ -38,21 +38,21 @@ export function Header({ profile }: { profile: Profile }) {
           : [];
 
   return (
-    <header className="sticky top-0 z-10 border-b border-slate-200 bg-white">
+    <header className="sticky top-0 z-10 border-b border-slate-200/80 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-3">
           <Image src="/mark.png" alt="" width={326} height={317} className="h-9 w-auto shrink-0" />
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{profile.full_name}</p>
-            <p className="text-xs text-slate-600">{roleLabel[profile.role]}</p>
+          <div className="min-w-0 leading-tight">
+            <p className="truncate text-sm font-semibold text-slate-900">{profile.full_name}</p>
+            <p className="text-xs text-slate-500">{roleLabel[profile.role]}</p>
           </div>
         </div>
 
         <form action={logout}>
-          <button
-            type="submit"
-            className="min-h-10 rounded-lg px-3 text-sm font-medium text-slate-700 hover:bg-slate-100"
-          >
+          <button type="submit" className="btn btn-ghost btn-sm gap-1.5 text-slate-600">
+            <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
+              <path d="M8 3.5H5.5A1.5 1.5 0 0 0 4 5v10a1.5 1.5 0 0 0 1.5 1.5H8M12.5 6.5 16 10l-3.5 3.5M16 10H8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
             Çıkış
           </button>
         </form>

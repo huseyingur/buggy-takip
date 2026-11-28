@@ -21,9 +21,9 @@ export default async function DepolamaPage() {
     <>
       <Header profile={profile} />
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-5 px-4 py-6">
-        <h1 className="text-xl font-bold">Fotoğraf depolama</h1>
+        <h1 className="page-title">Fotoğraf depolama</h1>
 
-        <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+        <section className="card space-y-3 p-4">
           <div className="flex items-baseline justify-between">
             <p className="text-3xl font-bold">{(bytes / 1_000_000).toFixed(1)} MB</p>
             <p className="text-sm text-slate-500">{total} fotoğraf</p>
@@ -40,7 +40,7 @@ export default async function DepolamaPage() {
           </p>
         </section>
 
-        <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+        <section className="card space-y-3 p-4">
           <h2 className="font-semibold">Eski kayıtları temizle</h2>
           <p className="text-sm text-slate-600">
             60 günden eski <strong>alış/bırakış</strong> fotoğrafları: <strong>{old}</strong>. Arıza ve kaza

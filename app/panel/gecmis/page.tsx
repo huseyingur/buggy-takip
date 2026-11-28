@@ -26,7 +26,7 @@ type Trip = {
 };
 
 const selectClass =
-  "w-full rounded-lg border border-slate-300 bg-white min-h-11 px-3 py-2 text-base outline-none focus:border-sky-600";
+  "input";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const metadata = { title: "Geçmiş" };
@@ -89,18 +89,18 @@ export default async function GecmisPage(props: PageProps<"/panel/gecmis">) {
     <>
       <Header profile={profile} />
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-6">
-        <h1 className="text-xl font-bold">Kullanım geçmişi</h1>
+        <h1 className="page-title">Kullanım geçmişi</h1>
 
         {(eksikSayisi ?? 0) > 0 && !eksik && (
           <Link
             href="/panel/gecmis?eksik=1"
-            className="block rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-medium text-amber-900"
+            className="notice notice-warn block font-medium transition hover:bg-amber-100"
           >
             {eksikSayisi} kayıtta bitiş bilgisi eksik. Düzeltmek için tıklayın →
           </Link>
         )}
 
-        <form method="get" className="grid gap-2 rounded-xl border border-slate-200 bg-white p-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+        <form method="get" className="card grid gap-2 p-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
           <select name="buggy" defaultValue={buggy} className={selectClass}>
             <option value="">Tüm buggyler</option>
             {(buggies ?? []).map((b) => (
@@ -114,7 +114,7 @@ export default async function GecmisPage(props: PageProps<"/panel/gecmis">) {
             ))}
           </select>
           <input type="date" name="gun" defaultValue={gun} className={selectClass} />
-          <button type="submit" className="min-h-11 rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800">
+          <button type="submit" className="btn btn-primary">
             Filtrele
           </button>
           <label className="flex items-center gap-2 text-sm sm:col-span-4">
@@ -145,7 +145,7 @@ export default async function GecmisPage(props: PageProps<"/panel/gecmis">) {
             return (
               <li
                 key={t.id}
-                className={`rounded-xl border bg-white p-3 ${needsFix ? "border-amber-300" : "border-slate-200"}`}
+                className={`card p-3 ${needsFix ? "!border-amber-300" : ""}`}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="font-semibold">

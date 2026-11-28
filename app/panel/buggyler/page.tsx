@@ -22,10 +22,10 @@ export default async function BuggylerPage() {
       <Header profile={profile} />
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-xl font-bold">Buggyler</h1>
+          <h1 className="page-title">Buggyler</h1>
           <Link
             href="/panel/buggyler/qr"
-            className="rounded-lg border border-sky-600 px-4 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-50"
+            className="btn btn-secondary text-sky-700"
           >
             QR etiketlerini yazdır
           </Link>
@@ -33,7 +33,7 @@ export default async function BuggylerPage() {
 
         <AddBuggyForm />
 
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <section className="card overflow-hidden">
           <ul className="divide-y divide-slate-100">
             {(buggies ?? []).map((b) => (
               <li key={b.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -50,13 +50,13 @@ export default async function BuggylerPage() {
                     <select
                       name="type"
                       defaultValue={b.type}
-                      className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm"
+                      className="input input-sm w-auto"
                     >
                       <option value="bagaj">Bagaj buggy</option>
                       <option value="acik">Açık buggy</option>
                       <option value="kapali">Kapalı buggy</option>
                     </select>
-                    <button type="submit" className="rounded-lg border border-slate-300 min-h-10 px-3 py-1.5 text-sm font-medium hover:bg-slate-100">
+                    <button type="submit" className="btn btn-secondary btn-sm">
                       Tipi kaydet
                     </button>
                   </form>
@@ -64,7 +64,7 @@ export default async function BuggylerPage() {
                   <form action={updateBuggy}>
                     <input type="hidden" name="id" value={b.id} />
                     <input type="hidden" name="active" value={String(!b.is_active)} />
-                    <button type="submit" className="rounded-lg border border-slate-300 min-h-10 px-3 py-1.5 text-sm font-medium hover:bg-slate-100">
+                    <button type="submit" className="btn btn-secondary btn-sm">
                       {b.is_active ? "Pasif yap" : "Aktif yap"}
                     </button>
                   </form>

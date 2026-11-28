@@ -13,7 +13,7 @@ export default async function TaraPage() {
         <Link href="/sofor" className="text-sm font-medium text-sky-700">
           ← Buggy listesi
         </Link>
-        <h1 className="text-xl font-bold">QR okut</h1>
+        <h1 className="page-title">QR okut</h1>
         <Scanner />
       </main>
     </>

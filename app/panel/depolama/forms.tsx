@@ -17,7 +17,7 @@ export function CleanupForm({ disabled }: { disabled: boolean }) {
             e.preventDefault();
           }
         }}
-        className="rounded-lg bg-red-700 px-4 py-2 font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+        className="btn btn-danger"
       >
         {pending ? "Siliniyor..." : "Eski fotoğrafları sil"}
       </button>

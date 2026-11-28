@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 
 export type NavItem = { href: string; label: string };
 
-// Üst menü: bulunulan sayfa vurgulanır ve ekran okuyuculara bildirilir.
+// Üst menü: bulunulan sayfa alt çizgiyle vurgulanır ve ekran okuyuculara bildirilir.
 export function NavLinks({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
@@ -17,7 +17,11 @@ export function NavLinks({ items }: { items: NavItem[] }) {
   }, [pathname]);
 
   return (
-    <nav ref={navRef} aria-label="Ana menü" className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-3 pb-2 text-sm">
+    <nav
+      ref={navRef}
+      aria-label="Ana menü"
+      className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-3 text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
       {items.map((item) => {
         const active =
           item.href === "/panel" ? pathname === "/panel" : pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -26,8 +30,10 @@ export function NavLinks({ items }: { items: NavItem[] }) {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`inline-flex min-h-10 items-center whitespace-nowrap rounded-lg px-3 font-medium ${
-              active ? "bg-sky-100 text-sky-900" : "text-slate-700 hover:bg-slate-100"
+            className={`relative inline-flex min-h-11 items-center whitespace-nowrap px-3 font-medium transition-colors ${
+              active
+                ? "text-sky-800 after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-sky-700"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
             {item.label}

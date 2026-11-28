@@ -5,18 +5,18 @@ import { DISPATCH_MODES } from "@/lib/rides";
 import { addStop, saveSettings, type SettingsState } from "./actions";
 
 const inputClass =
-  "min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200";
+  "input";
 
 function Message({ state }: { state: SettingsState }) {
   if (state?.error)
     return (
-      <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+      <p role="alert" className="notice notice-error">
         {state.error}
       </p>
     );
   if (state?.ok)
     return (
-      <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800">
+      <p role="status" className="notice notice-ok font-medium">
         {state.ok}
       </p>
     );
@@ -27,11 +27,11 @@ export function SettingsForm({ mode, assignMinutes, alertMinutes }: { mode: stri
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveSettings, undefined);
 
   return (
-    <form action={action} className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+    <form action={action} className="card space-y-4 p-4">
       <fieldset className="space-y-2">
-        <legend className="mb-1 font-semibold">Dağıtım yöntemi</legend>
+        <legend className="label">Dağıtım yöntemi</legend>
         {DISPATCH_MODES.map((m) => (
-          <label key={m.key} className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 has-[:checked]:border-sky-600 has-[:checked]:bg-sky-50">
+          <label key={m.key} className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 transition has-[:checked]:border-sky-600 has-[:checked]:bg-sky-50">
             <input type="radio" name="mode" value={m.key} defaultChecked={mode === m.key} className="mt-0.5 shrink-0" />
             <span>
               <span className="block font-medium">{m.label}</span>
@@ -44,13 +44,13 @@ export function SettingsForm({ mode, assignMinutes, alertMinutes }: { mode: stri
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="assign_minutes" className="mb-1 block text-sm font-medium">
+          <label htmlFor="assign_minutes" className="label">
             Otomatik atamada şoförün yanıt süresi (dk)
           </label>
           <input id="assign_minutes" name="assign_minutes" type="number" min={1} max={60} defaultValue={assignMinutes} required className={inputClass} />
         </div>
         <div>
-          <label htmlFor="alert_minutes" className="mb-1 block text-sm font-medium">
+          <label htmlFor="alert_minutes" className="label">
             Kabul edilmeyen çağrıda supervisor uyarısı (dk)
           </label>
           <input id="alert_minutes" name="alert_minutes" type="number" min={1} max={60} defaultValue={alertMinutes} required className={inputClass} />
@@ -61,7 +61,7 @@ export function SettingsForm({ mode, assignMinutes, alertMinutes }: { mode: stri
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 rounded-lg bg-sky-700 px-5 font-semibold text-white hover:bg-sky-800 disabled:opacity-60"
+        className="btn btn-primary"
       >
         {pending ? "Kaydediliyor..." : "Kaydet"}
       </button>
@@ -81,7 +81,7 @@ export function AddStopForm() {
         <button
           type="submit"
           disabled={pending}
-          className="min-h-11 rounded-lg bg-sky-700 px-4 font-semibold text-white hover:bg-sky-800 disabled:opacity-60"
+          className="btn btn-primary"
         >
           Ekle
         </button>

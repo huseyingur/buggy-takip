@@ -13,7 +13,7 @@ export function LoginForm({ next }: { next?: string }) {
     <form action={action} className="space-y-4">
       <input type="hidden" name="next" value={next ?? ""} />
       <div>
-        <label htmlFor="kullanici" className="mb-1 block text-sm font-medium">
+        <label htmlFor="kullanici" className="label">
           Kullanıcı adı
         </label>
         <input
@@ -24,12 +24,12 @@ export function LoginForm({ next }: { next?: string }) {
           autoCapitalize="none"
           autoCorrect="off"
           required
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-base outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200"
+          className="input"
         />
       </div>
 
       <div>
-        <label htmlFor="sifre" className="mb-1 block text-sm font-medium">
+        <label htmlFor="sifre" className="label">
           PIN / şifre
         </label>
         <input
@@ -39,12 +39,12 @@ export function LoginForm({ next }: { next?: string }) {
           inputMode="text"
           autoComplete="current-password"
           required
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-base tracking-widest outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200"
+          className="input tracking-widest"
         />
       </div>
 
       {state?.error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="notice notice-error">
           {state.error}
         </p>
       )}
@@ -52,7 +52,7 @@ export function LoginForm({ next }: { next?: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-sky-700 px-4 py-3 text-base font-semibold text-white transition hover:bg-sky-800 disabled:opacity-60"
+        className="btn btn-primary btn-lg"
       >
         {pending ? "Giriş yapılıyor..." : "Giriş yap"}
       </button>

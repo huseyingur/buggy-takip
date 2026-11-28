@@ -1,20 +1,15 @@
 import Link from "next/link";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { RideSection } from "@/components/ride-section";
+import { BatteryMeter } from "@/components/battery-meter";
 import { Header } from "@/components/header";
+import { StatusBadge } from "@/components/status-badge";
 import { requireRole } from "@/lib/auth";
-import { BUGGY_STATUS_LABEL, BUGGY_TYPE_LABEL, BUGGY_TYPE_STYLE } from "@/lib/checklist";
+import { BUGGY_TYPE_LABEL, BUGGY_TYPE_STYLE } from "@/lib/checklist";
 import { batteryTone, formatDateTime, formatDuration, hoursSince } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { stopChargingByDriver } from "./actions";
 import { EndTripForm } from "./forms";
-
-const statusStyle: Record<string, string> = {
-  musait: "bg-emerald-100 text-emerald-800",
-  kullanimda: "bg-sky-100 text-sky-800",
-  sarjda: "bg-amber-100 text-amber-800",
-  arizali: "bg-red-100 text-red-800",
-};
 
 type BoardRow = {
   buggy_id: string;
@@ -84,7 +79,7 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
       <AutoRefresh seconds={openTrip && profile.role === "driver" ? 8 : 60} />
       <main className="mx-auto w-full max-w-md flex-1 space-y-5 px-4 py-6">
         {notice && (
-          <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+          <p className="notice notice-ok">
             {notice}
           </p>
         )}
@@ -92,10 +87,10 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
         {openTrip ? (
           <>
             <h1 className="sr-only">Buggy ve çağrılar</h1>
-            <section className="rounded-xl border border-sky-200 bg-sky-50 p-4">
-              <p className="text-sm text-sky-800">Şu an kullandığınız buggy</p>
-              <p className="text-2xl font-bold">{buggyRel?.code}</p>
-              <p className="text-sm text-slate-600">
+            <section className="card border-sky-200 bg-sky-50/70 p-4">
+              <p className="eyebrow !text-sky-800">Şu an kullandığınız buggy</p>
+              <p className="mt-1 text-3xl font-bold tracking-tight">{buggyRel?.code}</p>
+              <p className="num mt-1 text-sm text-slate-600">
                 {BUGGY_TYPE_LABEL[buggyRel?.type ?? ""] ?? ""} · Alış: {formatTime(openTrip.started_at)} ·
                 Başlangıç: {openTrip.start_km} km, %{openTrip.start_battery_pct}
               </p>
@@ -110,7 +105,7 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
 
             <Link
               href={`/sofor/ariza?buggy=${openTrip.buggy_id}`}
-              className="block rounded-lg border border-red-300 py-3 text-center font-semibold text-red-700 hover:bg-red-50"
+              className="btn btn-danger-outline btn-lg"
             >
               Arıza / kaza bildir
             </Link>
@@ -119,17 +114,18 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
           <>
             <Link
               href="/sofor/tara"
-              className="block rounded-xl bg-sky-700 py-4 text-center text-lg font-semibold text-white hover:bg-sky-800"
+              className="btn btn-primary btn-lg min-h-14 text-lg"
             >
+              <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
+                <path d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h2v2h-2zM16 12h1v1M12 16h1v1M15 15h2v2h-2z" strokeLinejoin="round" />
+              </svg>
               QR okut
             </Link>
 
-            <h1 className="text-lg font-bold">veya listeden seçin</h1>
+            <h1 className="eyebrow">veya listeden seçin</h1>
 
             {(buggies ?? []).length === 0 && (
-              <p className="rounded-lg bg-slate-100 px-3 py-3 text-sm text-slate-700">
-                Henüz tanımlı buggy yok. Supervisor ile görüşün.
-              </p>
+              <p className="empty">Henüz tanımlı buggy yok. Supervisor ile görüşün.</p>
             )}
 
             <ul className="space-y-2">
@@ -137,8 +133,8 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
                 const disabled = b.status === "arizali";
                 const body = (
                   <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-lg font-bold">{b.code}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-lg font-bold tracking-tight">{b.code}</p>
                       <p className="text-sm text-slate-500">{BUGGY_TYPE_LABEL[b.type]}</p>
                       {b.status === "sarjda" && b.charging_started_at && (
                         <p className="mt-1 text-sm font-medium text-amber-700">
@@ -150,7 +146,7 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
                         </p>
                       )}
                       {b.status !== "kullanimda" && b.status !== "arizali" && (
-                        <p className={`text-sm ${b.status === "musait" ? batteryTone(b.battery_pct) : "text-slate-600"}`}>
+                        <p className={`num text-sm ${b.status === "musait" ? batteryTone(b.battery_pct) : "text-slate-600"}`}>
                           {b.battery_pct === null
                             ? "Şarj bilgisi yok"
                             : `${b.status === "sarjda" ? "Şarja takılırken" : "Son bilinen şarj"}: %${b.battery_pct}${
@@ -158,25 +154,24 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
                               }`}
                         </p>
                       )}
+                      {b.status !== "kullanimda" && b.status !== "arizali" && <BatteryMeter pct={b.battery_pct} className="mt-2 max-w-40" />}
                     </div>
-                    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusStyle[b.status]}`}>
-                      {BUGGY_STATUS_LABEL[b.status]}
-                    </span>
+                    <StatusBadge status={b.status} />
                   </div>
                 );
                 return (
                   <li key={b.buggy_id} className="space-y-1">
                     {disabled ? (
-                      <div className={`rounded-xl border border-l-8 border-slate-200 bg-slate-100 p-4 opacity-60 ${BUGGY_TYPE_STYLE[b.type]?.border ?? ""}`}>{body}</div>
+                      <div className={`card border-l-4 bg-slate-50 p-4 opacity-60 ${BUGGY_TYPE_STYLE[b.type]?.border ?? ""}`}>{body}</div>
                     ) : (
-                      <Link href={`/sofor/al/${b.buggy_id}`} className={`block rounded-xl border border-l-8 border-slate-200 bg-white p-4 hover:border-sky-500 ${BUGGY_TYPE_STYLE[b.type]?.border ?? ""}`}>
+                      <Link href={`/sofor/al/${b.buggy_id}`} className={`card card-link block border-l-4 p-4 ${BUGGY_TYPE_STYLE[b.type]?.border ?? ""}`}>
                         {body}
                       </Link>
                     )}
                     {b.status === "sarjda" && (
                       <form
                         action={stopChargingByDriver}
-                        className="mt-1 flex items-end gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3"
+                        className="mt-1.5 flex items-end gap-2 rounded-2xl border border-amber-200 bg-amber-50/70 p-3"
                       >
                         <input type="hidden" name="buggy_id" value={b.buggy_id} />
                         <label className="text-sm font-medium text-slate-700">
@@ -189,12 +184,12 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
                             max={100}
                             defaultValue={100}
                             required
-                            className="mt-1 block w-24 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base"
+                            className="input mt-1 block !w-24"
                           />
                         </label>
                         <button
                           type="submit"
-                          className="min-h-11 flex-1 rounded-lg bg-amber-700 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-800"
+                          className="btn btn-warn flex-1"
                         >
                           Şarjdan çıkar
                         </button>
@@ -209,7 +204,7 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
 
             <Link
               href="/sofor/ariza"
-              className="block rounded-lg border border-red-300 py-3 text-center font-semibold text-red-700 hover:bg-red-50"
+              className="btn btn-danger-outline btn-lg"
             >
               Arıza / kaza bildir
             </Link>

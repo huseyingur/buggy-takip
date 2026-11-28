@@ -55,7 +55,7 @@ export function RideAlert({ ids }: { ids: string[] }) {
       type="button"
       onClick={enable}
       aria-pressed={on}
-      className={`min-h-11 w-full rounded-lg border px-3 text-sm font-medium ${
+      className={`btn w-full border ${
         on ? "border-emerald-300 bg-emerald-50 text-emerald-800" : "border-amber-300 bg-amber-50 text-amber-900"
       }`}
     >

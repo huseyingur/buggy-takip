@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { fixTrip, type FixState } from "./actions";
 
 const inputClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200";
+  "input input-sm";
 
 export function FixTripForm({
   tripId,
@@ -57,7 +57,7 @@ export function FixTripForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-sky-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-60"
+        className="btn btn-primary btn-sm"
       >
         {pending ? "Kaydediliyor..." : isOpen ? "Kullanımı kapat" : "Kaydı tamamla"}
       </button>

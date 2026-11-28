@@ -24,7 +24,7 @@ export function AssignForm({ rideId, drivers }: { rideId: string; drivers: Drive
           name="driver_id"
           defaultValue=""
           required
-          className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-base"
+          className="input min-w-0 flex-1"
         >
           <option value="" disabled>
             Şoför seçin
@@ -38,7 +38,7 @@ export function AssignForm({ rideId, drivers }: { rideId: string; drivers: Drive
         <button
           type="submit"
           disabled={pending}
-          className="min-h-11 rounded-lg bg-sky-700 px-4 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-60"
+          className="btn btn-primary"
         >
           {pending ? "..." : "Ata"}
         </button>

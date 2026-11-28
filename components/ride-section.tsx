@@ -21,7 +21,7 @@ function Details({ passengers, luggage, note }: { passengers: number; luggage: b
     <>
       <p className="text-sm">
         {passengers} kişi
-        {luggage && <span className="ml-2 rounded-full bg-violet-100 px-2 py-0.5 text-xs font-semibold text-violet-900">Bagajlı</span>}
+        {luggage && <span className="badge ml-2 bg-violet-100 text-violet-900">Bagajlı</span>}
       </p>
       {note && <p className="whitespace-pre-wrap text-sm text-slate-700">Not: {note}</p>}
     </>
@@ -63,14 +63,14 @@ export async function RideSection({ userId }: { userId: string }) {
       <RideAlert ids={alertIds} />
 
       {cancelled.map((c) => (
-        <p key={c.id} role="status" className="rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">
+        <p key={c.id} role="status" className="notice notice-warn font-medium">
           Çağrı iptal edildi: {one(c.stops)?.name}
         </p>
       ))}
 
       {active && (
-        <div className="space-y-2 rounded-xl border-2 border-sky-600 bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-sky-800">
+        <div className="card space-y-2 border-sky-600 p-4 shadow-[0_4px_16px_rgba(17,80,145,0.14)]">
+          <p className="eyebrow !text-sky-800">
             {active.status === "atandi" ? "Size atandı" : active.status === "kabul" ? "Misafire gidin" : "Misafir alındı"}
           </p>
           <p className="text-2xl font-bold">{one(active.stops)?.name}</p>
@@ -82,8 +82,8 @@ export async function RideSection({ userId }: { userId: string }) {
 
       {!active &&
         available.map((a) => (
-          <div key={a.id} className="space-y-2 rounded-xl border-2 border-amber-500 bg-amber-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-amber-900">
+          <div key={a.id} className="card space-y-2 border-amber-400 bg-amber-50/70 p-4">
+            <p className="eyebrow !text-amber-900">
               Yeni çağrı · {formatDuration(hoursSince(a.created_at))}dir bekliyor
             </p>
             <p className="text-2xl font-bold">{a.stop_name}</p>
@@ -93,7 +93,7 @@ export async function RideSection({ userId }: { userId: string }) {
         ))}
 
       {!active && available.length === 0 && (
-        <p className="rounded-lg bg-slate-100 px-3 py-3 text-sm text-slate-700">Şu an bekleyen çağrı yok.</p>
+        <p className="notice notice-info">Şu an bekleyen çağrı yok.</p>
       )}
     </section>
   );

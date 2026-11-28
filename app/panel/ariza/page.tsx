@@ -86,10 +86,10 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
       <Header profile={profile} />
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-xl font-bold">Arıza / Kaza kayıtları</h1>
+          <h1 className="page-title">Arıza / Kaza kayıtları</h1>
           <Link
             href="/sofor/ariza"
-            className="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800"
+            className="btn btn-danger"
           >
             + Arıza / kaza gir
           </Link>
@@ -110,7 +110,7 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
         </div>
 
         {(totals ?? []).length > 0 && (
-          <details className="rounded-xl border border-slate-200 bg-white p-4">
+          <details className="card p-4">
             <summary className="-my-2 cursor-pointer py-2 text-sm font-semibold">Buggy başına toplam masraf</summary>
             <ul className="mt-3 grid gap-1 text-sm sm:grid-cols-2">
               {totals!.map((t) => (
@@ -132,7 +132,7 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
             const expenses = i.expenses ?? [];
             const total = expenses.reduce((s, e) => s + Number(e.amount), 0);
             return (
-              <li key={i.id} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+              <li key={i.id} className="card space-y-3 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <p className="text-lg font-bold">{buggy?.code}</p>
@@ -163,7 +163,7 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
                       <button
                         type="submit"
                         disabled={i.status === s}
-                        className="rounded-lg border border-slate-300 min-h-10 px-3 py-1.5 text-sm font-semibold hover:bg-slate-100 disabled:border-sky-600 disabled:bg-sky-50 disabled:text-sky-800"
+                        className="btn btn-secondary btn-sm disabled:border-sky-600 disabled:bg-sky-50 disabled:text-sky-800 disabled:opacity-100"
                       >
                         {statusLabel[s]}
                       </button>
@@ -175,10 +175,10 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
                       <input type="hidden" name="unusable" value={i.buggy_unusable ? "false" : "true"} />
                       <button
                         type="submit"
-                        className={`rounded-lg min-h-10 px-3 py-1.5 text-sm font-semibold ${
+                        className={`btn btn-sm ${
                           i.buggy_unusable
-                            ? "border border-emerald-600 text-emerald-800 hover:bg-emerald-50"
-                            : "border border-red-600 text-red-700 hover:bg-red-50"
+                            ? "border border-emerald-600 bg-white text-emerald-800 hover:bg-emerald-50"
+                            : "btn-danger-outline"
                         }`}
                       >
                         {i.buggy_unusable ? "Buggy'yi tekrar kullanıma aç" : "Buggy'yi pasif yap"}

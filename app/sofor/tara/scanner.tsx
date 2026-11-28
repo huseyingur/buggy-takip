@@ -96,7 +96,7 @@ export function Scanner() {
         <div className="pointer-events-none absolute inset-8 rounded-2xl border-4 border-white/70" />
       </div>
       {error ? (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="notice notice-error">
           {error}
         </p>
       ) : (

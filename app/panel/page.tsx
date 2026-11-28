@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AutoRefresh } from "@/components/auto-refresh";
+import { BatteryMeter } from "@/components/battery-meter";
 import { Header } from "@/components/header";
 import { requireRole } from "@/lib/auth";
 import { BUGGY_TYPE_LABEL, BUGGY_TYPE_STYLE } from "@/lib/checklist";
@@ -30,10 +31,10 @@ type OpenIncident = {
 };
 
 const kutular = [
-  { key: "kullanimda", label: "Kullanımda", color: "text-sky-700" },
-  { key: "sarjda", label: "Şarjda", color: "text-amber-600" },
-  { key: "arizali", label: "Arızalı", color: "text-red-600" },
-  { key: "musait", label: "Müsait", color: "text-emerald-600" },
+  { key: "kullanimda", label: "Kullanımda", color: "text-sky-800", dot: "bg-sky-500" },
+  { key: "sarjda", label: "Şarjda", color: "text-amber-700", dot: "bg-amber-500" },
+  { key: "arizali", label: "Arızalı", color: "text-red-700", dot: "bg-red-500" },
+  { key: "musait", label: "Müsait", color: "text-emerald-700", dot: "bg-emerald-500" },
 ] as const;
 
 const alertStyle: Record<string, string> = {
@@ -58,8 +59,8 @@ function Section({
   if (count === 0) return null;
   return (
     <section id={id} className="scroll-mt-28 space-y-2">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-        {title} ({count})
+      <h2 className="eyebrow">
+        {title} <span className="num text-slate-400">({count})</span>
       </h2>
       <div className="grid gap-2 sm:grid-cols-2">{children}</div>
     </section>
@@ -77,11 +78,11 @@ function Card({
 }) {
   return (
     <div
-      className={`rounded-xl border border-l-8 border-slate-200 bg-white p-4 ${BUGGY_TYPE_STYLE[b.type]?.border ?? "border-l-slate-300"}`}
+      className={`card border-l-4 p-4 ${BUGGY_TYPE_STYLE[b.type]?.border ?? "border-l-slate-300"}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="text-lg font-bold">{b.code}</p>
-        <p className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${BUGGY_TYPE_STYLE[b.type]?.badge ?? "bg-slate-100"}`}>
+        <p className="text-lg font-bold tracking-tight">{b.code}</p>
+        <p className={`badge ${BUGGY_TYPE_STYLE[b.type]?.badge ?? "bg-slate-100"}`}>
           {BUGGY_TYPE_LABEL[b.type]}
         </p>
       </div>
@@ -170,24 +171,27 @@ export default async function PanelPage() {
             <a
               key={k.key}
               href={`#${k.key}`}
-              className="rounded-xl border border-slate-200 bg-white p-4 hover:bg-slate-50"
+              className="card card-link p-4"
             >
-              <p className="text-sm text-slate-600">{k.label}</p>
-              <p className={`mt-1 text-3xl font-bold ${k.color}`}>{counts?.[k.key] ?? 0}</p>
+              <p className="flex items-center gap-2 text-sm font-medium text-slate-600">
+                <span aria-hidden className={`h-2 w-2 rounded-full ${k.dot}`} />
+                {k.label}
+              </p>
+              <p className={`num mt-1 text-4xl font-bold tracking-tight ${k.color}`}>{counts?.[k.key] ?? 0}</p>
             </a>
           ))}
         </div>
 
         {newAlerts.length > 0 && (
           <section className="space-y-2">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-              Yeni uyarılar ({newAlerts.length})
+            <h2 className="eyebrow">
+              Yeni uyarılar <span className="num text-slate-400">({newAlerts.length})</span>
             </h2>
             <ul className="space-y-2">
               {newAlerts.map((a) => (
                 <li
                   key={a.id}
-                  className={`flex items-start justify-between gap-3 rounded-xl border p-3 ${alertStyle[a.type] ?? ""}`}
+                  className={`flex items-start justify-between gap-3 rounded-2xl border p-3.5 ${alertStyle[a.type] ?? ""}`}
                 >
                   <div className="min-w-0">
                     <p className="text-sm">{a.message}</p>
@@ -197,7 +201,7 @@ export default async function PanelPage() {
                     {a.trip_id && (a.type === "otomatik_kapanma" || a.type === "uzun_kullanim") && (
                       <Link
                         href={`/panel/gecmis?trip=${a.trip_id}`}
-                        className="whitespace-nowrap rounded-lg bg-white/70 inline-flex min-h-10 items-center px-3 py-1.5 text-sm font-semibold underline"
+                        className="btn btn-secondary btn-sm whitespace-nowrap"
                       >
                         Düzelt
                       </Link>
@@ -205,7 +209,7 @@ export default async function PanelPage() {
                     {a.type === "cagri_bekliyor" && (
                       <Link
                         href="/panel/cagrilar"
-                        className="whitespace-nowrap rounded-lg bg-white/70 inline-flex min-h-10 items-center px-3 py-1.5 text-sm font-semibold underline"
+                        className="btn btn-secondary btn-sm whitespace-nowrap"
                       >
                         Çağrılar
                       </Link>
@@ -221,9 +225,10 @@ export default async function PanelPage() {
         <Section id="musait" title="Müsait (şarjı yüksek olan üstte)" count={musait.length}>
           {musait.map((b) => (
             <Card key={b.buggy_id} b={b} faults={faultsOf(b.buggy_id)}>
-              <p className={`mt-1 text-sm ${batteryTone(boardById.get(b.buggy_id)?.battery_pct)}`}>
+              <p className={`num mt-1 text-sm ${batteryTone(boardById.get(b.buggy_id)?.battery_pct)}`}>
                 {batteryText(boardById.get(b.buggy_id))}
               </p>
+              <BatteryMeter pct={boardById.get(b.buggy_id)?.battery_pct} className="mt-2" />
             </Card>
           ))}
         </Section>
@@ -264,12 +269,12 @@ export default async function PanelPage() {
                       max={100}
                       defaultValue={100}
                       required
-                      className="mt-0.5 block h-10 w-20 rounded-lg border border-slate-300 px-2 text-base"
+                      className="input input-sm mt-0.5 block !w-20"
                     />
                   </label>
                   <button
                     type="submit"
-                    className="rounded-lg min-h-10 bg-amber-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-amber-800"
+                    className="btn btn-warn btn-sm"
                   >
                     Şarjdan çıkar
                   </button>
@@ -286,7 +291,7 @@ export default async function PanelPage() {
         </Section>
 
         {list.length === 0 && (
-          <p className="text-sm text-slate-600">Henüz buggy tanımlı değil. Admin, Buggyler sayfasından ekleyebilir.</p>
+          <p className="empty">Henüz buggy tanımlı değil. Admin, Buggyler sayfasından ekleyebilir.</p>
         )}
       </main>
     </>

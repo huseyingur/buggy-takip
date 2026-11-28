@@ -41,7 +41,7 @@ export default async function BuggyAlPage(props: PageProps<"/sofor/al/[id]">) {
           <p className="text-sm text-slate-500">{BUGGY_TYPE_LABEL[buggy.type]}</p>
         </div>
         {buggy.status === "kullanimda" && (
-          <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          <p className="notice notice-warn">
             Bu buggy başka bir şoförde görünüyor. Alırsanız önceki kullanım otomatik kapanır ve
             supervisor&apos;a uyarı gider.
           </p>

@@ -28,10 +28,10 @@ export default async function CagriPage() {
       <Header profile={profile} />
       <AutoRefresh seconds={10} />
       <main className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-4 py-6">
-        <h1 className="text-xl font-bold">Buggy Çağır</h1>
+        <h1 className="page-title">Buggy Çağır</h1>
 
         {(stops ?? []).length === 0 ? (
-          <p className="rounded-lg bg-amber-50 px-3 py-3 text-sm text-amber-900">
+          <p className="notice notice-warn">
             Tanımlı durak yok. Admin&apos;in Çağrı Ayarları sayfasından durak eklemesi gerekir.
           </p>
         ) : (
@@ -48,7 +48,7 @@ export default async function CagriPage() {
                   <input type="hidden" name="ride_id" value={r.id} />
                   <button
                     type="submit"
-                    className="min-h-10 rounded-lg border border-red-300 px-3 text-sm font-semibold text-red-700 hover:bg-red-50"
+                    className="btn btn-danger-outline btn-sm"
                   >
                     Çağrıyı iptal et
                   </button>

@@ -6,8 +6,8 @@ import { rideAction, type RideActionState } from "@/app/sofor/ride-actions";
 type Op = "accept" | "decline" | "pickup" | "complete";
 
 const STYLE = {
-  primary: "bg-sky-700 text-white hover:bg-sky-800",
-  secondary: "border border-slate-300 bg-white text-slate-800 hover:bg-slate-100",
+  primary: "btn-primary",
+  secondary: "btn-secondary",
 } as const;
 
 function OpButton({ rideId, op, label, variant }: { rideId: string; op: Op; label: string; variant: keyof typeof STYLE }) {
@@ -19,7 +19,7 @@ function OpButton({ rideId, op, label, variant }: { rideId: string; op: Op; labe
       <button
         type="submit"
         disabled={pending}
-        className={`min-h-12 w-full rounded-xl px-4 py-2 text-base font-semibold disabled:opacity-60 ${STYLE[variant]}`}
+        className={`btn btn-lg ${STYLE[variant]}`}
       >
         {pending ? "..." : label}
       </button>

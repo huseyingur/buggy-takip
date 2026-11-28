@@ -27,12 +27,12 @@ function RideFormBody({
   const [passengers, setPassengers] = useState(1);
 
   return (
-    <form action={action} className="space-y-5 rounded-xl border border-slate-200 bg-white p-4">
+    <form action={action} className="card space-y-5 p-4">
       <input type="hidden" name="stop" value={stop} />
       <input type="hidden" name="passengers" value={passengers} />
 
       <fieldset>
-        <legend className="mb-2 text-sm font-semibold">Alınacak durak</legend>
+        <legend className="label">Alınacak durak</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {stops.map((s) => (
             <button
@@ -40,9 +40,9 @@ function RideFormBody({
               type="button"
               aria-pressed={stop === s.id}
               onClick={() => setStop(s.id)}
-              className={`min-h-14 rounded-xl border-2 px-3 py-2 text-base font-semibold ${
+              className={`min-h-14 rounded-xl border px-3 py-2 text-base font-semibold transition duration-150 active:scale-[0.98] ${
                 stop === s.id
-                  ? "border-sky-700 bg-sky-700 text-white"
+                  ? "border-sky-700 bg-sky-700 text-white shadow-sm"
                   : "border-slate-300 bg-white text-slate-800 hover:border-sky-500"
               }`}
             >
@@ -53,37 +53,37 @@ function RideFormBody({
       </fieldset>
 
       <div>
-        <p className="mb-2 text-sm font-semibold">Kişi sayısı</p>
+        <p className="label">Kişi sayısı</p>
         <div className="flex items-center gap-4">
           <button
             type="button"
             aria-label="Kişi sayısını azalt"
             onClick={() => setPassengers((p) => Math.max(1, p - 1))}
-            className="h-12 w-12 rounded-xl border-2 border-slate-300 text-2xl font-bold hover:border-sky-500"
+            className="h-12 w-12 rounded-xl border border-slate-300 bg-white text-2xl font-semibold shadow-sm transition hover:border-sky-500 active:scale-95"
           >
             −
           </button>
-          <span aria-live="polite" className="w-10 text-center text-2xl font-bold">
+          <span aria-live="polite" className="num w-10 text-center text-2xl font-bold">
             {passengers}
           </span>
           <button
             type="button"
             aria-label="Kişi sayısını artır"
             onClick={() => setPassengers((p) => Math.min(12, p + 1))}
-            className="h-12 w-12 rounded-xl border-2 border-slate-300 text-2xl font-bold hover:border-sky-500"
+            className="h-12 w-12 rounded-xl border border-slate-300 bg-white text-2xl font-semibold shadow-sm transition hover:border-sky-500 active:scale-95"
           >
             +
           </button>
         </div>
       </div>
 
-      <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-slate-300 px-3 py-2">
+      <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-slate-300 bg-white px-3 py-2 transition has-[:checked]:border-sky-600 has-[:checked]:bg-sky-50">
         <input type="checkbox" name="luggage" className="shrink-0" />
         <span className="font-medium">Bagajlı</span>
       </label>
 
       <div>
-        <label htmlFor="note" className="mb-1 block text-sm font-semibold">
+        <label htmlFor="note" className="label">
           Not (isteğe bağlı)
         </label>
         <textarea
@@ -92,17 +92,17 @@ function RideFormBody({
           rows={2}
           maxLength={300}
           placeholder="örn. Oda 214, yaşlı misafir"
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-base outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200"
+          className="input"
         />
       </div>
 
       {state?.error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="notice notice-error">
           {state.error}
         </p>
       )}
       {state?.ok && (
-        <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800">
+        <p role="status" className="notice notice-ok font-medium">
           {state.ok}
         </p>
       )}
@@ -110,7 +110,7 @@ function RideFormBody({
       <button
         type="submit"
         disabled={pending || !stop}
-        className="min-h-12 w-full rounded-xl bg-sky-700 px-4 py-3 text-lg font-bold text-white hover:bg-sky-800 disabled:opacity-50"
+        className="btn btn-primary btn-lg min-h-14 text-lg"
       >
         {pending ? "Gönderiliyor..." : "Buggy Çağır"}
       </button>

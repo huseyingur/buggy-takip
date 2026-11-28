@@ -37,16 +37,16 @@ export function RideCard({
 }) {
   const active = ACTIVE_RIDE_STATUSES.includes(ride.status);
   return (
-    <li className={`space-y-2 rounded-xl border bg-white p-4 ${active ? "border-slate-300" : "border-slate-200 opacity-80"}`}>
+    <li className={`card space-y-2 p-4 ${active ? "" : "opacity-75"}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-lg font-bold">{ride.stop_name}</p>
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${RIDE_STATUS_STYLE[ride.status]}`}>
+        <span className={`badge ${RIDE_STATUS_STYLE[ride.status]}`}>
           {RIDE_STATUS_LABEL[ride.status]}
         </span>
       </div>
       <p className="text-sm">
         {ride.passengers} kişi
-        {ride.has_luggage && <span className="ml-2 rounded-full bg-violet-100 px-2 py-0.5 text-xs font-semibold text-violet-900">Bagajlı</span>}
+        {ride.has_luggage && <span className="badge ml-2 bg-violet-100 text-violet-900">Bagajlı</span>}
       </p>
       {ride.note && <p className="whitespace-pre-wrap text-sm text-slate-700">Not: {ride.note}</p>}
       <p className="text-sm text-slate-600">{detail(ride)}</p>

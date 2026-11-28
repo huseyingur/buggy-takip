@@ -25,7 +25,7 @@ export default async function ArizaPage(props: PageProps<"/sofor/ariza">) {
         <Link href={profile.role === "driver" ? "/sofor" : "/panel"} className="-ml-2 inline-flex min-h-11 items-center px-2 text-sm font-medium text-sky-700">
           ← Geri
         </Link>
-        <h1 className="text-xl font-bold">Arıza / kaza bildir</h1>
+        <h1 className="page-title">Arıza / kaza bildir</h1>
         <IncidentForm buggies={buggies ?? []} defaultBuggyId={defaultBuggyId} userId={profile.id} />
       </main>
     </>

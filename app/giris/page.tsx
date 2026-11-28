@@ -14,13 +14,15 @@ export default async function GirisPage(props: PageProps<"/giris">) {
         width={1000}
         height={440}
         priority
-        className="mx-auto mb-6 h-auto w-56 mix-blend-multiply"
+        className="mx-auto mb-8 h-auto w-52 mix-blend-multiply"
       />
-      <h1 className="mb-1 text-2xl font-bold text-sky-800">Buggy Takip</h1>
-      <p className="mb-6 text-sm text-slate-600">
-        Devam etmek için giriş yapın.
-      </p>
-      <LoginForm next={typeof next === "string" ? next : undefined} />
+      <div className="card space-y-5 p-6 shadow-[0_8px_30px_rgba(15,27,45,0.08)]">
+        <div>
+          <h1 className="page-title text-2xl text-sky-900">Buggy Takip</h1>
+          <p className="mt-1 text-sm text-slate-600">Devam etmek için giriş yapın.</p>
+        </div>
+        <LoginForm next={typeof next === "string" ? next : undefined} />
+      </div>
     </main>
   );
 }

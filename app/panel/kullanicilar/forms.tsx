@@ -4,19 +4,19 @@ import { useActionState, useState } from "react";
 import { createUser, resetSecret, type ActionState } from "./actions";
 
 const inputClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200";
+  "input";
 
 function Message({ state }: { state: ActionState }) {
   if (state?.error) {
     return (
-      <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+      <p role="alert" className="notice notice-error">
         {state.error}
       </p>
     );
   }
   if (state?.ok) {
     return (
-      <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+      <p className="notice notice-ok">
         {state.ok}
       </p>
     );
@@ -35,19 +35,19 @@ export function CreateUserForm() {
     <form
       action={action}
       key={state?.ok ?? "form"}
-      className="space-y-3 rounded-xl border border-slate-200 bg-white p-4"
+      className="card space-y-3 p-4"
     >
       <h2 className="font-semibold">Yeni kullanıcı ekle</h2>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label className="mb-1 block text-sm font-medium" htmlFor="full_name">
+          <label className="label" htmlFor="full_name">
             Ad soyad
           </label>
           <input id="full_name" name="full_name" required className={inputClass} />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium" htmlFor="username">
+          <label className="label" htmlFor="username">
             Kullanıcı adı
           </label>
           <input
@@ -61,7 +61,7 @@ export function CreateUserForm() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium" htmlFor="role">
+          <label className="label" htmlFor="role">
             Rol
           </label>
           <select
@@ -77,7 +77,7 @@ export function CreateUserForm() {
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium" htmlFor="secret">
+          <label className="label" htmlFor="secret">
             {role === "driver" ? "PIN (6 rakam)" : "Şifre (en az 8 karakter)"}
           </label>
           <input
@@ -98,7 +98,7 @@ export function CreateUserForm() {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-sky-700 px-4 py-2 font-semibold text-white hover:bg-sky-800 disabled:opacity-60"
+        className="btn btn-primary"
       >
         {pending ? "Ekleniyor..." : "Ekle"}
       </button>
@@ -130,12 +130,12 @@ export function ResetSecretForm({
           pattern={isDriver ? "[0-9]{6}" : undefined}
           maxLength={isDriver ? 6 : 72}
           placeholder={isDriver ? "Yeni PIN" : "Yeni şifre"}
-          className="w-32 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm outline-none focus:border-sky-600"
+          className="input input-sm w-32"
         />
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg border border-slate-300 min-h-10 px-3 py-1.5 text-sm font-medium hover:bg-slate-100 disabled:opacity-60"
+          className="btn btn-secondary btn-sm"
         >
           {pending ? "..." : "Sıfırla"}
         </button>

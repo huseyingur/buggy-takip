@@ -28,11 +28,11 @@ export default async function QrYonlendirme(props: PageProps<"/b/[code]">) {
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-4 px-5 py-10 text-center">
-      <h1 className="text-xl font-bold">Buggy bulunamadı</h1>
+      <h1 className="page-title">Buggy bulunamadı</h1>
       <p className="text-sm text-slate-600">
         Bu QR koduna ait aktif bir buggy yok. Listeden seçmeyi deneyin veya supervisor&apos;a haber verin.
       </p>
-      <Link href="/sofor" className="rounded-lg bg-sky-700 px-4 py-3 font-semibold text-white">
+      <Link href="/sofor" className="btn btn-primary btn-lg">
         Buggy listesine dön
       </Link>
     </main>

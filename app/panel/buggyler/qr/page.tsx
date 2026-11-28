@@ -43,7 +43,7 @@ export default async function QrSayfasi() {
           <Link href="/panel/buggyler" className="text-sm font-medium text-sky-700">
             ← Buggyler
           </Link>
-          <h1 className="text-xl font-bold">Buggy QR etiketleri</h1>
+          <h1 className="page-title">Buggy QR etiketleri</h1>
           <p className="text-sm text-slate-600">
             QR kodlar şu adrese bağlanır: <span className="font-mono">{origin}</span>. Adres sonradan
             değişirse (ör. kendi alan adınız) etiketleri yeniden basmanız gerekir.

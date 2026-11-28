@@ -27,11 +27,11 @@ export default async function KullanicilarPage() {
     <>
       <Header profile={me} />
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-6">
-        <h1 className="text-xl font-bold">Kullanıcılar</h1>
+        <h1 className="page-title">Kullanıcılar</h1>
 
         <CreateUserForm />
 
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <section className="card overflow-hidden">
           <ul className="divide-y divide-slate-100">
             {(users ?? []).map((u) => (
               <li
@@ -56,7 +56,7 @@ export default async function KullanicilarPage() {
                       <input type="hidden" name="active" value={String(!u.is_active)} />
                       <button
                         type="submit"
-                        className="rounded-lg border border-slate-300 min-h-10 px-3 py-1.5 text-sm font-medium hover:bg-slate-100"
+                        className="btn btn-secondary btn-sm"
                       >
                         {u.is_active ? "Pasif yap" : "Aktif yap"}
                       </button>
