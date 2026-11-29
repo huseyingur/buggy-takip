@@ -23,10 +23,10 @@ export function TypeFilter({ basePath, current }: { basePath: string; current: s
             key={o.key || "tumu"}
             href={o.key ? `${basePath}?tur=${o.key}` : basePath}
             aria-current={active ? "true" : undefined}
-            className={`inline-flex min-h-10 items-center whitespace-nowrap rounded-full border px-4 text-sm font-medium transition ${
+            className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full border-2 px-4 text-sm font-bold transition ${
               active
-                ? "border-sky-700 bg-sky-700 text-white shadow-sm"
-                : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50"
+                ? "border-brand bg-brand text-white shadow-sm"
+                : "border-white bg-white text-slate-700 hover:border-sky-300"
             }`}
           >
             {o.label}

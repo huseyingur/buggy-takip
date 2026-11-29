@@ -31,21 +31,21 @@ export function MobileNav({ items, name, role, footer }: { items: NavItem[]; nam
 
   return (
     <div className="lg:hidden print:hidden">
-      <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200/80 bg-white/90 px-3 py-2 backdrop-blur">
+      <header className="sticky top-0 z-20 flex items-center gap-3 bg-brand px-3 py-2 text-white shadow-md">
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Menüyü aç"
           aria-expanded={open}
           aria-controls="mobil-menu"
-          className="btn btn-ghost -ml-1 h-11 w-11 !px-0"
+          className="btn -ml-1 h-11 w-11 !px-0 text-white hover:bg-white/15"
         >
           <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-5 w-5">
             <path d="M3.5 6h13M3.5 10h13M3.5 14h13" />
           </svg>
         </button>
-        <Image src="/mark.png" alt="" width={326} height={317} className="h-8 w-auto" />
-        <p className="text-sm font-semibold text-slate-900">Buggy Takip</p>
+        <Image src="/mark.png" alt="" width={326} height={317} className="h-9 w-9 rounded-lg bg-white object-contain p-1" />
+        <p className="text-base font-extrabold">Buggy Takip</p>
       </header>
 
       <div className={`fixed inset-0 z-30 ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>

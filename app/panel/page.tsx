@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { BatteryMeter } from "@/components/battery-meter";
 import { Header } from "@/components/header";
+import { StatusTiles } from "@/components/status-tiles";
 import { TypeFilter, parseType } from "@/components/type-filter";
 import { requireRole } from "@/lib/auth";
 import { BUGGY_TYPE_LABEL, BUGGY_TYPE_STYLE } from "@/lib/checklist";
@@ -31,19 +32,12 @@ type OpenIncident = {
   buggy_unusable: boolean;
 };
 
-const kutular = [
-  { key: "kullanimda", label: "Kullanımda", color: "text-sky-800", dot: "bg-sky-500" },
-  { key: "sarjda", label: "Şarjda", color: "text-amber-700", dot: "bg-amber-500" },
-  { key: "arizali", label: "Arızalı", color: "text-red-700", dot: "bg-red-500" },
-  { key: "musait", label: "Müsait", color: "text-emerald-700", dot: "bg-emerald-500" },
-] as const;
-
 const alertStyle: Record<string, string> = {
-  yeni_ariza_kaza: "border-red-200 bg-red-50 text-red-900",
-  otomatik_kapanma: "border-amber-200 bg-amber-50 text-amber-900",
-  uzun_kullanim: "border-amber-200 bg-amber-50 text-amber-900",
-  uzun_sarj: "border-amber-200 bg-amber-50 text-amber-900",
-  cagri_bekliyor: "border-red-200 bg-red-50 text-red-900",
+  yeni_ariza_kaza: "border-red-700 bg-red-700 text-white",
+  otomatik_kapanma: "border-accent bg-accent text-accent-ink",
+  uzun_kullanim: "border-accent bg-accent text-accent-ink",
+  uzun_sarj: "border-accent bg-accent text-accent-ink",
+  cagri_bekliyor: "border-red-700 bg-red-700 text-white",
 };
 
 function Section({
@@ -168,21 +162,7 @@ export default async function PanelPage(props: PageProps<"/panel">) {
       <AutoRefresh seconds={60} />
       <main id="icerik" className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-6">
         <h1 className="sr-only">Buggy durumu</h1>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {kutular.map((k) => (
-            <a
-              key={k.key}
-              href={`#${k.key}`}
-              className="card card-link p-4"
-            >
-              <p className="flex items-center gap-2 text-sm font-medium text-slate-600">
-                <span aria-hidden className={`h-2 w-2 rounded-full ${k.dot}`} />
-                {k.label}
-              </p>
-              <p className={`num mt-1 text-4xl font-bold tracking-tight ${k.color}`}>{counts?.[k.key] ?? 0}</p>
-            </a>
-          ))}
-        </div>
+        <StatusTiles counts={counts ?? {}} className="grid-cols-2 sm:grid-cols-4" />
 
         {newAlerts.length > 0 && (
           <section className="space-y-2">
@@ -196,8 +176,8 @@ export default async function PanelPage(props: PageProps<"/panel">) {
                   className={`flex items-start justify-between gap-3 rounded-2xl border p-3.5 ${alertStyle[a.type] ?? ""}`}
                 >
                   <div className="min-w-0">
-                    <p className="text-sm">{a.message}</p>
-                    <p className="mt-0.5 text-xs opacity-70">{formatDateTime(a.created_at)}</p>
+                    <p className="text-sm font-bold">{a.message}</p>
+                    <p className="mt-0.5 text-xs font-medium">{formatDateTime(a.created_at)}</p>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1.5">
                     {a.trip_id && (a.type === "otomatik_kapanma" || a.type === "uzun_kullanim") && (

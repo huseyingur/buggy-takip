@@ -26,10 +26,10 @@ const adminItems: NavItem[] = [
   { href: "/panel/kullanicilar", label: "Kullanıcılar", group: "Yönetim" },
 ];
 
-function LogoutButton({ block = false }: { block?: boolean }) {
+function LogoutButton({ block = false, onDark = false }: { block?: boolean; onDark?: boolean }) {
   return (
     <form action={logout}>
-      <button type="submit" className={`btn btn-ghost btn-sm gap-2 text-slate-600 ${block ? "w-full justify-start" : ""}`}>
+      <button type="submit" className={`btn btn-ghost btn-sm gap-2 ${onDark ? "text-white hover:!bg-white/15" : "text-slate-600"} ${block ? "w-full justify-start" : ""}`}>
         <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
           <path d="M8 3.5H5.5A1.5 1.5 0 0 0 4 5v10a1.5 1.5 0 0 0 1.5 1.5H8M12.5 6.5 16 10l-3.5 3.5M16 10H8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -70,16 +70,16 @@ export function Header({ profile }: { profile: Profile }) {
 
   // Şoför ve resepsiyon: menü yok, yalnızca ince üst çubuk.
   return (
-    <header className="sticky top-0 z-10 border-b border-slate-200/80 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
+    <header className="sticky top-0 z-10 rounded-b-3xl bg-brand text-white shadow-md">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
-          <Image src="/mark.png" alt="" width={326} height={317} className="h-9 w-auto shrink-0" />
+          <Image src="/mark.png" alt="" width={326} height={317} className="h-11 w-11 shrink-0 rounded-xl bg-white object-contain p-1" />
           <div className="min-w-0 leading-tight">
-            <p className="truncate text-sm font-semibold text-slate-900">{profile.full_name}</p>
-            <p className="text-xs text-slate-500">{roleLabel[profile.role]}</p>
+            <p className="truncate text-base font-extrabold">{profile.full_name}</p>
+            <p className="text-xs font-semibold text-brand-soft">{roleLabel[profile.role]}</p>
           </div>
         </div>
-        <LogoutButton />
+        <LogoutButton onDark />
       </div>
     </header>
   );
