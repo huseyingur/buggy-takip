@@ -40,10 +40,10 @@ function RideFormBody({
               type="button"
               aria-pressed={stop === s.id}
               onClick={() => setStop(s.id)}
-              className={`min-h-14 rounded-xl border px-3 py-2 text-base font-semibold transition duration-150 active:scale-[0.98] ${
+              className={`min-h-16 rounded-2xl border-[3px] px-3 py-2 text-base font-extrabold transition duration-150 active:scale-[0.98] ${
                 stop === s.id
-                  ? "border-sky-700 bg-sky-700 text-white shadow-sm"
-                  : "border-slate-300 bg-white text-slate-800 hover:border-sky-500"
+                  ? "border-accent bg-brand text-white shadow-md"
+                  : "border-white bg-sky-50 text-slate-900 hover:border-sky-400"
               }`}
             >
               {s.name}
@@ -59,7 +59,7 @@ function RideFormBody({
             type="button"
             aria-label="Kişi sayısını azalt"
             onClick={() => setPassengers((p) => Math.max(1, p - 1))}
-            className="h-12 w-12 rounded-xl border border-slate-300 bg-white text-2xl font-semibold shadow-sm transition hover:border-sky-500 active:scale-95"
+            className="h-14 w-14 rounded-2xl bg-brand text-3xl font-bold text-white shadow-sm transition hover:bg-sky-900 active:scale-95"
           >
             −
           </button>
@@ -70,7 +70,7 @@ function RideFormBody({
             type="button"
             aria-label="Kişi sayısını artır"
             onClick={() => setPassengers((p) => Math.min(12, p + 1))}
-            className="h-12 w-12 rounded-xl border border-slate-300 bg-white text-2xl font-semibold shadow-sm transition hover:border-sky-500 active:scale-95"
+            className="h-14 w-14 rounded-2xl bg-brand text-3xl font-bold text-white shadow-sm transition hover:bg-sky-900 active:scale-95"
           >
             +
           </button>
@@ -110,7 +110,7 @@ function RideFormBody({
       <button
         type="submit"
         disabled={pending || !stop}
-        className="btn btn-primary btn-lg min-h-14 text-lg"
+        className="btn btn-accent btn-lg min-h-16 !text-xl !font-extrabold"
       >
         {pending ? "Gönderiliyor..." : "Buggy Çağır"}
       </button>

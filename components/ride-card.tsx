@@ -25,6 +25,24 @@ function detail(r: RideRow): string {
   }
 }
 
+const STEPS = ["Çağrıldı", "Yolda", "Alındı", "Bitti"];
+const STEP_INDEX: Partial<Record<RideRow["status"], number>> = { bekliyor: 0, atandi: 0, kabul: 1, alindi: 2 };
+
+// Devam eden çağrının hangi aşamada olduğunu gösterir.
+function RideSteps({ status }: { status: RideRow["status"] }) {
+  const current = STEP_INDEX[status] ?? 0;
+  return (
+    <ol className="grid grid-cols-4 gap-1.5">
+      {STEPS.map((label, i) => (
+        <li key={label} aria-current={i === current ? "step" : undefined} className="text-center text-xs font-bold">
+          <span aria-hidden className={`mb-1 block h-2.5 rounded-full ${i <= current ? "bg-emerald-600" : "bg-slate-200"}`} />
+          <span className={i <= current ? "text-slate-900" : "text-slate-500"}>{label}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 // Çağrı kartı: resepsiyon ve supervisor ekranlarında ortak kullanılır.
 export function RideCard({
   ride,
@@ -50,6 +68,7 @@ export function RideCard({
       </p>
       {ride.note && <p className="whitespace-pre-wrap text-sm text-slate-700">Not: {ride.note}</p>}
       <p className="text-sm text-slate-600">{detail(ride)}</p>
+      {active && <RideSteps status={ride.status} />}
       <p className="text-xs text-slate-500">
         {formatTime(ride.created_at)}
         {showCreator && ride.created_by_name ? ` · ${ride.created_by_name}` : ""}

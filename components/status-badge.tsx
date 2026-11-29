@@ -1,10 +1,10 @@
 import { BUGGY_STATUS_LABEL } from "@/lib/checklist";
 
 const STYLE: Record<string, { pill: string; dot: string }> = {
-  musait: { pill: "bg-emerald-50 text-emerald-800", dot: "bg-emerald-500" },
-  kullanimda: { pill: "bg-sky-50 text-sky-800", dot: "bg-sky-500" },
-  sarjda: { pill: "bg-amber-50 text-amber-800", dot: "bg-amber-500" },
-  arizali: { pill: "bg-red-50 text-red-800", dot: "bg-red-500" },
+  musait: { pill: "bg-emerald-700 text-white", dot: "bg-white" },
+  kullanimda: { pill: "bg-blue-700 text-white", dot: "bg-white" },
+  sarjda: { pill: "bg-accent text-accent-ink", dot: "bg-accent-ink" },
+  arizali: { pill: "bg-red-700 text-white", dot: "bg-white" },
 };
 
 // Buggy durumu rozeti: renkli nokta + metin (renk körü kullanıcı için metin her zaman var).

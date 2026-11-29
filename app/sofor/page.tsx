@@ -4,9 +4,10 @@ import { RideSection } from "@/components/ride-section";
 import { BatteryMeter } from "@/components/battery-meter";
 import { Header } from "@/components/header";
 import { StatusBadge } from "@/components/status-badge";
+import { StatusTiles } from "@/components/status-tiles";
 import { TypeFilter, parseType } from "@/components/type-filter";
 import { requireRole } from "@/lib/auth";
-import { BUGGY_TYPE_LABEL, BUGGY_TYPE_STYLE } from "@/lib/checklist";
+import { BUGGY_TYPE_LABEL } from "@/lib/checklist";
 import { batteryTone, formatDateTime, formatDuration, hoursSince } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { stopChargingByDriver } from "./actions";
@@ -33,6 +34,20 @@ const notices: Record<string, string> = {
   birakildi: "Buggy bırakıldı, teşekkürler.",
   ariza: "Bildiriminiz alındı. Supervisor bilgilendirildi.",
 };
+
+function countByStatus(rows: { status: string }[]) {
+  const count = (s: string) => rows.filter((r) => r.status === s).length;
+  return { musait: count("musait"), sarjda: count("sarjda"), arizali: count("arizali") };
+}
+
+// Şarj kutusunun rengi: eşikler BatteryMeter ile aynı.
+function batteryBlock(b: BoardRow) {
+  if (b.status === "arizali") return "bg-red-700 text-white";
+  if (b.status === "kullanimda" || b.battery_pct === null) return "bg-slate-200 text-slate-700";
+  if (b.battery_pct < 30) return "bg-red-700 text-white";
+  if (b.battery_pct < 60) return "bg-accent text-accent-ink";
+  return "bg-emerald-700 text-white";
+}
 
 function formatTime(iso: string) {
   return new Date(iso).toLocaleString("tr-TR", {
@@ -123,7 +138,7 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
           <>
             <Link
               href="/sofor/tara"
-              className="btn btn-primary btn-lg min-h-14 text-lg"
+              className="btn btn-accent btn-lg min-h-[76px] !text-xl !font-extrabold"
             >
               <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
                 <path d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h2v2h-2zM16 12h1v1M12 16h1v1M15 15h2v2h-2z" strokeLinejoin="round" />
@@ -131,7 +146,13 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
               QR okut
             </Link>
 
-            <h1 className="eyebrow">veya listeden seçin</h1>
+            <StatusTiles
+              keys={["musait", "sarjda", "arizali"]}
+              counts={countByStatus(buggies ?? [])}
+              className="grid-cols-3"
+            />
+
+            <h1 className="text-lg font-extrabold">veya listeden seçin</h1>
             <TypeFilter basePath="/sofor" current={typeFilter} />
 
             {(boardData ?? []).length === 0 && (
@@ -150,6 +171,12 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
                   const disabled = b.status === "arizali";
                   const body = (
                     <div className="flex items-center justify-between gap-3">
+                      <div
+                        aria-hidden
+                        className={`num flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl text-lg font-extrabold ${batteryBlock(b)}`}
+                      >
+                        {b.status === "arizali" ? "!" : b.battery_pct === null ? "?" : `%${b.battery_pct}`}
+                      </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-lg font-bold tracking-tight">{b.code}</p>
                         <p className="text-sm text-slate-500">{BUGGY_TYPE_LABEL[b.type]}</p>
@@ -179,9 +206,9 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
                   return (
                     <li key={b.buggy_id} className="space-y-1">
                       {disabled ? (
-                        <div className={`card border-l-4 bg-slate-50 p-4 opacity-60 ${BUGGY_TYPE_STYLE[b.type]?.border ?? ""}`}>{body}</div>
+                        <div className="card bg-slate-50 p-3.5 opacity-70">{body}</div>
                       ) : (
-                        <Link href={`/sofor/al/${b.buggy_id}`} className={`card card-link block border-l-4 p-4 ${BUGGY_TYPE_STYLE[b.type]?.border ?? ""}`}>
+                        <Link href={`/sofor/al/${b.buggy_id}`} className="card card-link block p-3.5">
                           {body}
                         </Link>
                       )}
@@ -218,7 +245,7 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
                 </ul>
               );
               return g.collapsed ? (
-                <details key={g.status} className="group">
+                <details key={g.status} id={g.status} className="group scroll-mt-24">
                   <summary className="eyebrow flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-1 [&::-webkit-details-marker]:hidden">
                     <span>
                       {g.title} <span className="num text-slate-400">({items.length})</span>
@@ -228,7 +255,7 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
                   <div className="mt-2">{list}</div>
                 </details>
               ) : (
-                <section key={g.status} className="space-y-2">
+                <section key={g.status} id={g.status} className="scroll-mt-24 space-y-2">
                   <h2 className="eyebrow">
                     {g.title} <span className="num text-slate-400">({items.length})</span>
                   </h2>

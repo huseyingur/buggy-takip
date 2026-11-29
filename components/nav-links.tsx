@@ -32,11 +32,11 @@ export function NavLinks({ items, onNavigate }: { items: NavItem[]; onNavigate?:
                       aria-current={active ? "page" : undefined}
                       className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors ${
                         active
-                          ? "bg-sky-50 text-sky-800 ring-1 ring-inset ring-sky-100"
+                          ? "bg-brand text-white shadow-sm"
                           : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                       }`}
                     >
-                      <NavIcon href={item.href} className={`h-[18px] w-[18px] shrink-0 ${active ? "text-sky-700" : "text-slate-400"}`} />
+                      <NavIcon href={item.href} className={`h-[18px] w-[18px] shrink-0 ${active ? "text-accent" : "text-sky-600"}`} />
                       {item.label}
                     </Link>
                   </li>
