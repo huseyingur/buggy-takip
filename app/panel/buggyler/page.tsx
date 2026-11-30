@@ -1,3 +1,4 @@
+import { ActionForm } from "@/components/action-form";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { requireRole } from "@/lib/auth";
@@ -45,7 +46,7 @@ export default async function BuggylerPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <form action={updateBuggy} className="flex gap-2">
+                  <ActionForm action={updateBuggy} className="flex flex-wrap gap-2">
                     <input type="hidden" name="id" value={b.id} />
                     <select
                       name="type"
@@ -59,15 +60,15 @@ export default async function BuggylerPage() {
                     <button type="submit" className="btn btn-secondary btn-sm">
                       Tipi kaydet
                     </button>
-                  </form>
+                  </ActionForm>
 
-                  <form action={updateBuggy}>
+                  <ActionForm action={updateBuggy}>
                     <input type="hidden" name="id" value={b.id} />
                     <input type="hidden" name="active" value={String(!b.is_active)} />
                     <button type="submit" className="btn btn-secondary btn-sm">
                       {b.is_active ? "Pasif yap" : "Aktif yap"}
                     </button>
-                  </form>
+                  </ActionForm>
                 </div>
               </li>
             ))}

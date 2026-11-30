@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { INVALID_INPUT, logWriteError, type ActionResult } from "@/lib/action-result";
 import { requireRole } from "@/lib/auth";
 import { CHECKLIST } from "@/lib/checklist";
 import { PHOTO_REQUIRED, parsePhotos } from "@/lib/photos";
@@ -54,11 +55,11 @@ export async function startTrip(
   });
   if (error) return { error: error.message };
 
-  if (typeof tripId === "string") {
-    await savePhotos(supabase, profile.id, "alis", { trip_id: tripId }, photos);
-  }
+  // Kullanım kaydı açıldı: fotoğraf hatasında formu yeniden göndertme, uyarıyla devam et.
+  const photosSaved =
+    typeof tripId !== "string" || (await savePhotos(supabase, profile.id, "alis", { trip_id: tripId }, photos));
 
-  redirect("/sofor");
+  redirect(photosSaved ? "/sofor" : "/sofor?foto=hata");
 }
 
 // Şoför buggy'yi bırakır (bitiş km, şarj yüzdesi, şarja takıldı mı, isteğe bağlı fotoğraf).
@@ -98,20 +99,24 @@ export async function endTrip(
   });
   if (error) return { error: error.message };
 
-  await savePhotos(supabase, profile.id, "birakis", { trip_id: tripId }, photos);
+  const photosSaved = await savePhotos(supabase, profile.id, "birakis", { trip_id: tripId }, photos);
 
-  redirect("/sofor?bildirim=birakildi");
+  redirect(`/sofor?bildirim=birakildi${photosSaved ? "" : "&foto=hata"}`);
 }
 
 // Şoför (veya supervisor) buggy'yi şarjdan çıkarır, çıkış anındaki şarj yüzdesini girer.
-export async function stopChargingByDriver(formData: FormData): Promise<void> {
+export async function stopChargingByDriver(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   await requireRole(["driver", "supervisor", "admin"]);
   const buggyId = String(formData.get("buggy_id") ?? "");
   const raw = String(formData.get("sarj") ?? "").trim();
-  if (!buggyId || !/^\d{1,3}$/.test(raw) || Number(raw) > 100) return;
+  if (!buggyId || !/^\d{1,3}$/.test(raw) || Number(raw) > 100) return { error: INVALID_INPUT };
 
   const supabase = await createClient();
-  await supabase.rpc("stop_charging", { p_buggy_id: buggyId, p_battery: Number(raw) });
+  const { error } = await supabase.rpc("stop_charging", { p_buggy_id: buggyId, p_battery: Number(raw) });
+  if (error) {
+    logWriteError("stopChargingByDriver", error);
+    return { error: error.message };
+  }
 
   revalidatePath("/sofor");
   revalidatePath("/panel");
@@ -157,7 +162,8 @@ export async function reportIncident(
     return { error: `Kayıt eklenemedi: ${error?.message ?? "bilinmeyen hata"}` };
   }
 
-  await savePhotos(supabase, profile.id, "ariza", { incident_id: incident.id }, photos);
+  const photosSaved = await savePhotos(supabase, profile.id, "ariza", { incident_id: incident.id }, photos);
 
-  redirect(profile.role === "driver" ? "/sofor?bildirim=ariza" : "/panel/ariza");
+  if (profile.role === "driver") redirect(`/sofor?bildirim=ariza${photosSaved ? "" : "&foto=hata"}`);
+  redirect(photosSaved ? "/panel/ariza" : "/panel/ariza?foto=hata");
 }

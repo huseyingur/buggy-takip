@@ -1,3 +1,4 @@
+import { ActionForm } from "@/components/action-form";
 import Link from "next/link";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { RideSection } from "@/components/ride-section";
@@ -8,7 +9,7 @@ import { StatusTiles } from "@/components/status-tiles";
 import { TypeFilter, parseType } from "@/components/type-filter";
 import { requireRole } from "@/lib/auth";
 import { BUGGY_TYPE_LABEL } from "@/lib/checklist";
-import { batteryTone, formatDateTime, formatDuration, hoursSince } from "@/lib/format";
+import { batteryTone, formatDateTime, formatDuration, hoursSince, TIME_ZONE } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { stopChargingByDriver } from "./actions";
 import { EndTripForm } from "./forms";
@@ -51,7 +52,7 @@ function batteryBlock(b: BoardRow) {
 
 function formatTime(iso: string) {
   return new Date(iso).toLocaleString("tr-TR", {
-    timeZone: "Europe/Istanbul",
+    timeZone: TIME_ZONE,
     day: "2-digit",
     month: "2-digit",
     hour: "2-digit",
@@ -63,7 +64,7 @@ export const metadata = { title: "Buggy" };
 
 export default async function SoforPage(props: PageProps<"/sofor">) {
   const profile = await requireRole(["driver", "supervisor", "admin"]);
-  const { bildirim, tur } = await props.searchParams;
+  const { bildirim, tur, foto } = await props.searchParams;
   const typeFilter = parseType(tur);
   const notice = typeof bildirim === "string" ? notices[bildirim] : undefined;
 
@@ -102,6 +103,11 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
       <Header profile={profile} />
       <AutoRefresh seconds={openTrip && profile.role === "driver" ? 8 : 60} />
       <main id="icerik" className="mx-auto w-full max-w-md flex-1 space-y-5 px-4 py-6">
+        {foto === "hata" && (
+          <p role="alert" className="notice notice-warn">
+            Kayıt alındı ancak fotoğraflar eklenemedi. Sorumluya bildirin.
+          </p>
+        )}
         {notice && (
           <p className="notice notice-ok">
             {notice}
@@ -213,9 +219,9 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
                         </Link>
                       )}
                       {b.status === "sarjda" && (
-                        <form
+                        <ActionForm
                           action={stopChargingByDriver}
-                          className="mt-1.5 flex items-end gap-2 rounded-2xl border border-amber-200 bg-amber-50/70 p-3"
+                          className="mt-1.5 flex flex-wrap items-end gap-2 rounded-2xl border border-amber-200 bg-amber-50/70 p-3"
                         >
                           <input type="hidden" name="buggy_id" value={b.buggy_id} />
                           <label className="text-sm font-medium text-slate-700">
@@ -237,7 +243,7 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
                           >
                             Şarjdan çıkar
                           </button>
-                        </form>
+                        </ActionForm>
                       )}
                     </li>
                   );

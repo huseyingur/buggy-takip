@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { INVALID_INPUT, logWriteError, type ActionResult } from "@/lib/action-result";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -42,12 +43,16 @@ export async function createRide(_prev: RideFormState, formData: FormData): Prom
 }
 
 // Çağrıyı iptal eder (çağrıyı açan kişi veya supervisor/admin).
-export async function cancelRide(formData: FormData): Promise<void> {
+export async function cancelRide(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   await requireRole(["reception", "supervisor", "admin"]);
   const id = String(formData.get("ride_id") ?? "");
-  if (!UUID_RE.test(id)) return;
+  if (!UUID_RE.test(id)) return { error: INVALID_INPUT };
 
   const supabase = await createClient();
-  await supabase.rpc("cancel_ride", { p_id: id, p_reason: null });
+  const { error } = await supabase.rpc("cancel_ride", { p_id: id, p_reason: null });
+  if (error) {
+    logWriteError("cancelRide", error);
+    return { error: error.message };
+  }
   refresh();
 }

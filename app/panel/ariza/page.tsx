@@ -1,10 +1,11 @@
+import { ActionForm } from "@/components/action-form";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { PhotoGrid, type GridPhoto } from "@/components/photo-grid";
 import { requireRole } from "@/lib/auth";
 import type { PhotoKind } from "@/lib/photos";
 import { signedUrlMap } from "@/lib/photos-server";
-import { formatDateTime, formatMoney } from "@/lib/format";
+import { formatDateTime, formatMoney, localDay } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { deleteExpense, setIncidentStatus, setIncidentUnusable } from "../actions";
 import { AddExpenseForm } from "./forms";
@@ -42,7 +43,7 @@ export const metadata = { title: "Arıza / Kaza" };
 
 export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
   const profile = await requireRole(["admin", "supervisor"]);
-  const { durum } = await props.searchParams;
+  const { durum, foto } = await props.searchParams;
   const filter = typeof durum === "string" && filters.some((f) => f.key === durum) ? durum : "aktif";
 
   const supabase = await createClient();
@@ -79,12 +80,17 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
     if (!url) continue;
     photosByIncident.set(p.incident_id, [...(photosByIncident.get(p.incident_id) ?? []), { url, kind: p.kind }]);
   }
-  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
+  const today = localDay();
 
   return (
     <>
       <Header profile={profile} />
       <main id="icerik" className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-6">
+        {foto === "hata" && (
+          <p role="alert" className="notice notice-warn">
+            Kayıt alındı ancak fotoğraflar eklenemedi.
+          </p>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="page-title">Arıza / Kaza kayıtları</h1>
           <Link
@@ -157,7 +163,7 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
 
                 <div className="flex flex-wrap gap-2">
                   {(["acik", "serviste", "kapandi"] as const).map((s) => (
-                    <form action={setIncidentStatus} key={s}>
+                    <ActionForm action={setIncidentStatus} key={s}>
                       <input type="hidden" name="incident_id" value={i.id} />
                       <input type="hidden" name="status" value={s} />
                       <button
@@ -167,10 +173,10 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
                       >
                         {statusLabel[s]}
                       </button>
-                    </form>
+                    </ActionForm>
                   ))}
                   {i.status !== "kapandi" && (
-                    <form action={setIncidentUnusable} className="ml-auto">
+                    <ActionForm action={setIncidentUnusable} className="ml-auto">
                       <input type="hidden" name="incident_id" value={i.id} />
                       <input type="hidden" name="unusable" value={i.buggy_unusable ? "false" : "true"} />
                       <button
@@ -183,7 +189,7 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
                       >
                         {i.buggy_unusable ? "Buggy'yi tekrar kullanıma aç" : "Buggy'yi pasif yap"}
                       </button>
-                    </form>
+                    </ActionForm>
                   )}
                 </div>
 
@@ -200,12 +206,12 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
                           </span>
                           <span className="flex items-center gap-3">
                             <span className="font-medium">{formatMoney(Number(e.amount))}</span>
-                            <form action={deleteExpense}>
+                            <ActionForm action={deleteExpense}>
                               <input type="hidden" name="expense_id" value={e.id} />
                               <button type="submit" className="min-h-10 px-2 text-sm text-red-700 hover:underline">
                                 sil
                               </button>
-                            </form>
+                            </ActionForm>
                           </span>
                         </li>
                       ))}
