@@ -20,6 +20,7 @@ export async function assignRide(_prev: AssignState, formData: FormData): Promis
   const { error } = await supabase.rpc("assign_ride", { p_id: rideId, p_driver: driverId });
   if (error) return { error: error.message };
 
+  revalidatePath("/panel");
   revalidatePath("/panel/cagrilar");
   revalidatePath("/sofor");
   return undefined;
