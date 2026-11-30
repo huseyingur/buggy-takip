@@ -1,3 +1,4 @@
+import { ActionForm } from "@/components/action-form";
 import { Header } from "@/components/header";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -37,7 +38,7 @@ export default async function CagriAyarlariPage() {
                   {s.name}
                   {!s.is_active && <span className="ml-2 text-xs no-underline">pasif</span>}
                 </span>
-                <form action={setStopActive}>
+                <ActionForm action={setStopActive}>
                   <input type="hidden" name="stop_id" value={s.id} />
                   <input type="hidden" name="active" value={String(!s.is_active)} />
                   <button
@@ -46,7 +47,7 @@ export default async function CagriAyarlariPage() {
                   >
                     {s.is_active ? "Pasif yap" : "Aktif yap"}
                   </button>
-                </form>
+                </ActionForm>
               </li>
             ))}
           </ul>

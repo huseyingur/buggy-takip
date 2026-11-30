@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { checkWrite, INVALID_INPUT, logWriteError, type ActionResult } from "@/lib/action-result";
 import { requireRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -66,7 +67,11 @@ export async function createUser(
 
   if (roleError) {
     // Yanlış rolle kullanıcı kalmasın: oluşturulan hesabı geri al.
-    await admin.auth.admin.deleteUser(created.user.id);
+    const { error: undoError } = await admin.auth.admin.deleteUser(created.user.id);
+    if (undoError) {
+      logWriteError("createUser", undoError);
+      return { error: `Rol atanamadı ve hesap geri alınamadı. ${username} kullanıcısını Supabase'den silin.` };
+    }
     return { error: `Rol atanamadı, kullanıcı oluşturulmadı: ${roleError.message}` };
   }
 
@@ -110,21 +115,28 @@ export async function resetSecret(
 }
 
 // Kullanıcıyı pasif yapar / yeniden aktif eder (yalnızca admin).
-export async function setActive(formData: FormData): Promise<void> {
+export async function setActive(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   const me = await requireRole(["admin"]);
 
   const userId = String(formData.get("user_id") ?? "");
   const active = String(formData.get("active") ?? "") === "true";
-  if (!userId || userId === me.id) return;
+  if (!userId || userId === me.id) return { error: INVALID_INPUT };
 
   const target = await getEditableTarget(userId);
-  if (!target) return;
+  if (!target) return { error: "Kullanıcı bulunamadı veya düzenlenemez." };
 
   // Pasif kullanıcı giriş yapamasın diye Auth tarafında da engellenir.
-  await target.admin.auth.admin.updateUserById(userId, {
+  const { error: banError } = await target.admin.auth.admin.updateUserById(userId, {
     ban_duration: active ? "none" : "876000h",
   });
-  await target.admin.from("profiles").update({ is_active: active }).eq("id", userId);
+  if (banError) logWriteError("setActive", banError);
+  const failed = checkWrite(
+    "setActive",
+    await target.admin.from("profiles").update({ is_active: active }).eq("id", userId).select("id"),
+  );
 
   revalidatePath("/panel/kullanicilar");
+  if (banError || failed) {
+    return { error: "İşlem tam olarak yapılamadı. Düğmeye tekrar basın; sürerse yöneticiye bildirin." };
+  }
 }

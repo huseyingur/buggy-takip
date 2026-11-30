@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { checkWrite, INVALID_INPUT, type ActionResult } from "@/lib/action-result";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -31,8 +32,11 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
     { key: "ride_alert_minutes", value: String(alert) },
   ];
   for (const row of rows) {
-    const { error } = await supabase.from("app_settings").update({ value: row.value }).eq("key", row.key);
-    if (error) return { error: `Kaydedilemedi: ${error.message}` };
+    const failed = checkWrite(
+      "saveSettings",
+      await supabase.from("app_settings").update({ value: row.value }).eq("key", row.key).select("key"),
+    );
+    if (failed) return failed;
   }
 
   revalidatePath("/panel/cagri-ayarlari");
@@ -58,14 +62,15 @@ export async function addStop(_prev: SettingsState, formData: FormData): Promise
 }
 
 // Durağı pasif yapar / yeniden aktif eder (geçmiş çağrılar bozulmasın diye silinmez).
-export async function setStopActive(formData: FormData): Promise<void> {
+export async function setStopActive(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   await requireRole(["admin"]);
   const id = String(formData.get("stop_id") ?? "");
   const active = String(formData.get("active") ?? "") === "true";
-  if (!UUID_RE.test(id)) return;
+  if (!UUID_RE.test(id)) return { error: INVALID_INPUT };
 
   const supabase = await createClient();
-  await supabase.from("stops").update({ is_active: active }).eq("id", id);
+  const failed = checkWrite("setStopActive", await supabase.from("stops").update({ is_active: active }).eq("id", id).select("id"));
+  if (failed) return failed;
   revalidatePath("/panel/cagri-ayarlari");
   revalidatePath("/cagri");
 }

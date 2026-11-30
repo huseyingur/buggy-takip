@@ -1,3 +1,4 @@
+import { ActionForm } from "@/components/action-form";
 import Link from "next/link";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { Header } from "@/components/header";
@@ -88,7 +89,7 @@ export default async function CagrilarPage(props: PageProps<"/panel/cagrilar">) 
             {active.map((r) => (
               <RideCard key={r.id} ride={r} showCreator>
                 {(r.status === "bekliyor" || r.status === "atandi") && <AssignForm rideId={r.id} drivers={drivers} />}
-                <form action={cancelRide}>
+                <ActionForm action={cancelRide}>
                   <input type="hidden" name="ride_id" value={r.id} />
                   <button
                     type="submit"
@@ -96,7 +97,7 @@ export default async function CagrilarPage(props: PageProps<"/panel/cagrilar">) 
                   >
                     İptal et
                   </button>
-                </form>
+                </ActionForm>
               </RideCard>
             ))}
           </ul>

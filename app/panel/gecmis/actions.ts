@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { checkWrite, logWriteError } from "@/lib/action-result";
 import { requireRole } from "@/lib/auth";
 import { TIME_ZONE } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -60,7 +61,7 @@ export async function fixTrip(
   } else {
     // Otomatik kapanmış kayıt: eksik bilgileri tamamla. Şarj süresi hesabına katılmaz,
     // çünkü buggy'yi sonradan başka şoför almıştır.
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("trips")
       .update({
         end_km: km,
@@ -68,19 +69,22 @@ export async function fixTrip(
         left_on_charge: charge === "evet",
         notes: trip.notes ? `${trip.notes}\n${fixNote}` : fixNote,
       })
-      .eq("id", tripId);
-    if (error) return { error: `Güncellenemedi: ${error.message}` };
+      .eq("id", tripId)
+      .select("id");
+    const failed = checkWrite("fixTrip", { data, error });
+    if (failed) return failed;
   }
 
   // Bu kullanıma bağlı açık uyarıları çözüldü say.
-  await supabase
+  const { error: alertError } = await supabase
     .from("alerts")
     .update({ resolved_at: new Date().toISOString(), resolved_by: me.id })
     .eq("trip_id", tripId)
     .in("type", ["otomatik_kapanma", "uzun_kullanim"])
     .is("resolved_at", null);
+  if (alertError) logWriteError("fixTrip", alertError);
 
   revalidatePath("/panel");
   revalidatePath("/panel/gecmis");
-  return { ok: "Kayıt düzeltildi." };
+  return { ok: alertError ? "Kayıt düzeltildi, ancak bağlı uyarı kapatılamadı." : "Kayıt düzeltildi." };
 }
