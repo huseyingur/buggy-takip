@@ -36,7 +36,7 @@ Database writes or migrations · RLS, grants or database functions · authentica
 - TypeScript strict; no `any` or `@ts-ignore`.
 - Every Server Action: `requireRole()` first, validate all input, **check every `error`** and tell the user.
 - Reuse the classes in `app/globals.css` (`card`, `btn`, `input`, `notice`, `badge`, `empty`).
-- Format dates through `lib/format.ts`. Known bug: it uses Istanbul time (roadmap R07); do not copy that pattern.
+- Format dates through `lib/format.ts` (North Cyprus time, `TIME_ZONE`). Never hard-code a time zone or UTC offset.
 - In SQL, role checks must handle NULL: `if not coalesce(app_role() in (...), false) then raise ...`.
 
 ## Business rules not to break
