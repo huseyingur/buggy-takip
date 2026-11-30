@@ -1,4 +1,4 @@
-import { formatDuration, formatTime, hoursSince } from "@/lib/format";
+import { formatDateTime, formatDuration, formatTime, hoursSince, localDay } from "@/lib/format";
 import {
   ACTIVE_RIDE_STATUSES,
   diffMin,
@@ -70,7 +70,8 @@ export function RideCard({
       <p className="text-sm text-slate-600">{detail(ride)}</p>
       {active && <RideSteps status={ride.status} />}
       <p className="text-xs text-slate-500">
-        {formatTime(ride.created_at)}
+        {/* Önceki günlerden kalan çağrıda tarih de görünür */}
+        {localDay(new Date(ride.created_at)) === localDay() ? formatTime(ride.created_at) : formatDateTime(ride.created_at)}
         {showCreator && ride.created_by_name ? ` · ${ride.created_by_name}` : ""}
       </p>
       {children}
