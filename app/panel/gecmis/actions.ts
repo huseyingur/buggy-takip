@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
+import { TIME_ZONE } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
 export type FixState = { error?: string; ok?: string } | undefined;
@@ -43,7 +44,7 @@ export async function fixTrip(
     return { error: `Bitiş km, başlangıç km (${trip.start_km}) değerinden küçük olamaz.` };
   }
 
-  const stamp = new Date().toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" });
+  const stamp = new Date().toLocaleDateString("tr-TR", { timeZone: TIME_ZONE });
   const fixNote = `Supervisor düzeltmesi: ${me.full_name}, ${stamp}${note ? ` - ${note}` : ""}`;
 
   if (!trip.ended_at) {

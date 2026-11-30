@@ -35,4 +35,4 @@ Worth adding once a non-production database exists. It is a new dev dependency, 
 6. A driver cannot open supervisor or admin pages.
 
 ## Regression rule
-Every bug fix adds a test that fails without the fix, where the code can be reached by a test. Known bugs are marked `test.todo` (currently R07, time zone).
+Every bug fix adds a test that fails without the fix, where the code can be reached by a test. Known bugs without a fix yet can be marked `test.todo`.

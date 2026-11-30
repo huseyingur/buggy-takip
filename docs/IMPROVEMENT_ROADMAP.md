@@ -13,7 +13,7 @@ Complexity: S under 2 h · M half to one day · L more than one day (estimates).
 | R05 | Schema not in Git (D1) | High | Cannot recover or review | No test database possible | Dump into `supabase/migrations/` | M | DB access |
 | R06 | No CI, no tests (Q3). Partly done: CI and first unit and smoke tests; database tests wait for R15 | Medium | Regressions reach users | – | GitHub Actions: lint, types, build, audit, secret scan; unit tests with Node's built-in runner or Vitest 🔒 (dev dependency) | M | – |
 | **Wave 2 – correctness fixes** |
-| R07 | Wrong time zone (X1) | High | Wrong times in records and reports | 6 hard-coded places | One constant `Asia/Famagusta`, DST-aware day range, tests | S | R06 |
+| R07 | Wrong time zone (X1). Fix in pull request, not yet released | High | Wrong times in records and reports | 6 hard-coded places | One constant `Asia/Famagusta`, DST-aware day range, tests | S | R06 |
 | R08 | Ignored write errors (Q1) | High | Work believed saved is lost | Silent failures | Check every result, show Turkish message, log | M | R06 |
 | R09 | NULL role guards (S1) | High | As R02 for any future deactivation | – | Migration 🔒 | S | R04, R05 |
 | R10 | Km typo blocks buggy (D3) | High | Buggy unusable in the app | – | Upper bound on km jump; supervisor correction screen 🔒 (migration) | M | R05 |

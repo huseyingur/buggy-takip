@@ -4,7 +4,7 @@ import { PhotoGrid, type GridPhoto } from "@/components/photo-grid";
 import { requireRole } from "@/lib/auth";
 import type { PhotoKind } from "@/lib/photos";
 import { signedUrlMap } from "@/lib/photos-server";
-import { formatDateTime, formatMoney } from "@/lib/format";
+import { formatDateTime, formatMoney, localDay } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { deleteExpense, setIncidentStatus, setIncidentUnusable } from "../actions";
 import { AddExpenseForm } from "./forms";
@@ -79,7 +79,7 @@ export default async function ArizaPage(props: PageProps<"/panel/ariza">) {
     if (!url) continue;
     photosByIncident.set(p.incident_id, [...(photosByIncident.get(p.incident_id) ?? []), { url, kind: p.kind }]);
   }
-  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
+  const today = localDay();
 
   return (
     <>

@@ -8,7 +8,7 @@ import { StatusTiles } from "@/components/status-tiles";
 import { TypeFilter, parseType } from "@/components/type-filter";
 import { requireRole } from "@/lib/auth";
 import { BUGGY_TYPE_LABEL } from "@/lib/checklist";
-import { batteryTone, formatDateTime, formatDuration, hoursSince } from "@/lib/format";
+import { batteryTone, formatDateTime, formatDuration, hoursSince, TIME_ZONE } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { stopChargingByDriver } from "./actions";
 import { EndTripForm } from "./forms";
@@ -51,7 +51,7 @@ function batteryBlock(b: BoardRow) {
 
 function formatTime(iso: string) {
   return new Date(iso).toLocaleString("tr-TR", {
-    timeZone: "Europe/Istanbul",
+    timeZone: TIME_ZONE,
     day: "2-digit",
     month: "2-digit",
     hour: "2-digit",

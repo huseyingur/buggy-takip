@@ -4,7 +4,7 @@ import { Header } from "@/components/header";
 import { RideCard } from "@/components/ride-card";
 import { cancelRide } from "@/app/cagri/actions";
 import { requireRole } from "@/lib/auth";
-import { dayRange, daysAgoIso } from "@/lib/format";
+import { dayRange, daysAgoIso, localDay } from "@/lib/format";
 import { ACTIVE_RIDE_STATUSES, diffMin, dispatchLabel, formatMin, type RideRow } from "@/lib/rides";
 import { createClient } from "@/lib/supabase/server";
 import { AssignForm } from "./forms";
@@ -26,7 +26,7 @@ export default async function CagrilarPage(props: PageProps<"/panel/cagrilar">) 
   const { donem } = await props.searchParams;
   const period = donem === "7" ? "7" : "bugun";
 
-  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
+  const today = localDay();
   const since = period === "7" ? daysAgoIso(7) : (dayRange(today)?.from ?? daysAgoIso(1));
 
   const supabase = await createClient();
