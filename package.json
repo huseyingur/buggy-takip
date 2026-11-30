@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "test:smoke": "node --test tests/smoke/app.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

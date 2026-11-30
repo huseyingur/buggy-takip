@@ -49,10 +49,12 @@ Database writes or migrations · RLS, grants or database functions · authentica
 ## Checks before a pull request
     npm ci
     npm run lint
-    npx next typegen && npx tsc --noEmit
+    npm run typecheck
+    npm test
     npm run build      # needs the public env vars and access to Google Fonts
+    npm run test:smoke # needs a build with the dummy URL in docs/TESTING_STRATEGY.md
     npm audit
-There are no automated tests yet (roadmap R06). Say so; do not claim a behaviour is tested when it was not exercised.
+Automated tests are limited (see docs/TESTING_STRATEGY.md): no database, authorization or browser tests. Do not claim a behaviour is tested when it was not exercised.
 
 ## Deployment
 Vercel deploys from GitHub. Agents do not run `vercel` commands and do not add a second deploy pipeline.

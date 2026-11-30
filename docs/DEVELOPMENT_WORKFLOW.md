@@ -32,3 +32,6 @@ For every task:
 
 ## Database changes
 Not until the schema is in Git (R05) and a backup exists (R04). After that: one SQL migration per change, tried on a non-production database, approved, then applied, with a rollback note.
+
+## Automated checks
+CI runs on every pull request. See `TESTING_STRATEGY.md`, `CI_CD_SETUP.md`, `RELEASE_PROCESS.md` and `PRODUCTION_DEPLOYMENT.md`.
