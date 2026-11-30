@@ -1,3 +1,4 @@
+import { ActionForm } from "@/components/action-form";
 import { Header } from "@/components/header";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -51,7 +52,7 @@ export default async function KullanicilarPage() {
                 {u.role !== "admin" && (
                   <div className="flex flex-wrap items-start gap-3">
                     <ResetSecretForm userId={u.id} role={u.role} />
-                    <form action={setActive}>
+                    <ActionForm action={setActive}>
                       <input type="hidden" name="user_id" value={u.id} />
                       <input type="hidden" name="active" value={String(!u.is_active)} />
                       <button
@@ -60,7 +61,7 @@ export default async function KullanicilarPage() {
                       >
                         {u.is_active ? "Pasif yap" : "Aktif yap"}
                       </button>
-                    </form>
+                    </ActionForm>
                   </div>
                 )}
               </li>

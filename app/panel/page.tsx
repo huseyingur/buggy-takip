@@ -1,3 +1,4 @@
+import { ActionForm } from "@/components/action-form";
 import Link from "next/link";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { BatteryMeter } from "@/components/battery-meter";
@@ -241,7 +242,7 @@ export default async function PanelPage(props: PageProps<"/panel">) {
                 <p className="text-xs text-slate-500">
                   Şarja takılırken: {boardById.get(b.buggy_id)?.battery_pct != null ? `%${boardById.get(b.buggy_id)?.battery_pct}` : "bilgi yok"}
                 </p>
-                <form action={stopCharging} className="mt-3 flex flex-wrap items-end gap-2 border-t border-slate-100 pt-3">
+                <ActionForm action={stopCharging} className="mt-3 flex flex-wrap items-end gap-2 border-t border-slate-100 pt-3">
                   <input type="hidden" name="buggy_id" value={b.buggy_id} />
                   <label className="text-xs font-medium text-slate-600">
                     Şarj yüzdesi
@@ -262,7 +263,7 @@ export default async function PanelPage(props: PageProps<"/panel">) {
                   >
                     Şarjdan çıkar
                   </button>
-                </form>
+                </ActionForm>
               </Card>
             );
           })}

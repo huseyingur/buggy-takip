@@ -1,16 +1,17 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { logWriteError } from "@/lib/action-result";
 import { PHOTO_BUCKET, type PhotoKind, type UploadedPhoto } from "@/lib/photos";
 
-// Yüklenmiş fotoğrafları bir kullanıma veya arıza kaydına bağlar.
+// Yüklenmiş fotoğrafları bir kullanıma veya arıza kaydına bağlar. Başarısızsa false döner.
 export async function savePhotos(
   supabase: SupabaseClient,
   userId: string,
   kind: PhotoKind,
   parent: { trip_id?: string; incident_id?: string },
   photos: UploadedPhoto[],
-): Promise<void> {
-  if (photos.length === 0) return;
-  await supabase.from("photos").insert(
+): Promise<boolean> {
+  if (photos.length === 0) return true;
+  const { error } = await supabase.from("photos").insert(
     photos.map((p) => ({
       kind,
       path: p.path,
@@ -19,6 +20,8 @@ export async function savePhotos(
       ...parent,
     })),
   );
+  if (error) logWriteError("savePhotos", error);
+  return !error;
 }
 
 // Özel dosyalar için 1 saatlik görüntüleme bağlantıları üretir.

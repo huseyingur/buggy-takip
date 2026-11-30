@@ -1,3 +1,4 @@
+import { ActionForm } from "@/components/action-form";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { Header } from "@/components/header";
 import { RideCard } from "@/components/ride-card";
@@ -44,7 +45,7 @@ export default async function CagriPage() {
           <ul className="space-y-3">
             {active.map((r) => (
               <RideCard key={r.id} ride={r}>
-                <form action={cancelRide}>
+                <ActionForm action={cancelRide}>
                   <input type="hidden" name="ride_id" value={r.id} />
                   <button
                     type="submit"
@@ -52,7 +53,7 @@ export default async function CagriPage() {
                   >
                     Çağrıyı iptal et
                   </button>
-                </form>
+                </ActionForm>
               </RideCard>
             ))}
           </ul>
