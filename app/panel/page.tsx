@@ -3,11 +3,13 @@ import Link from "next/link";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { BatteryMeter } from "@/components/battery-meter";
 import { Header } from "@/components/header";
+import { PanelCalls } from "@/components/panel-calls";
 import { StatusTiles } from "@/components/status-tiles";
 import { TypeFilter, parseType } from "@/components/type-filter";
 import { requireRole } from "@/lib/auth";
 import { BUGGY_TYPE_LABEL, BUGGY_TYPE_STYLE } from "@/lib/checklist";
-import { batteryTone, daysAgoIso, formatDateTime, formatDuration, hoursSince } from "@/lib/format";
+import { batteryTone, daysAgoIso, formatDateTime, formatDuration, hoursSince, dayRange, localDay } from "@/lib/format";
+import { groupRides, parseRideList, toRideRow, type BoardRide } from "@/lib/panel-rides";
 import { createClient } from "@/lib/supabase/server";
 import { AlertSeen } from "@/components/alert-seen";
 import { stopCharging } from "./actions";
@@ -22,6 +24,27 @@ type Overview = {
   charging_started_at: string | null;
   open_incidents: number;
 };
+
+const STATUS_FILTERS = [
+  { key: "", label: "Tümü" },
+  { key: "musait", label: "Müsait" },
+  { key: "kullanimda", label: "Kullanımda" },
+  { key: "sarjda", label: "Şarjda" },
+  { key: "arizali", label: "Arızalı" },
+] as const;
+
+function panelHref(tur: string, durum: string) {
+  const query = new URLSearchParams();
+  if (tur) query.set("tur", tur);
+  if (durum) query.set("durum", durum);
+  return query.size ? `/panel?${query}` : "/panel";
+}
+
+function chip(active: boolean) {
+  return `inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border-2 px-4 text-sm font-bold !no-underline transition ${
+    active ? "border-brand bg-brand text-white shadow-sm" : "border-white bg-white text-slate-700 hover:border-sky-300"
+  }`;
+}
 
 type Board = { buggy_id: string; battery_pct: number | null; battery_at: string | null };
 type OpenIncident = {
@@ -108,10 +131,13 @@ export const metadata = { title: "Panel" };
 
 export default async function PanelPage(props: PageProps<"/panel">) {
   const profile = await requireRole(["admin", "supervisor"]);
-  const typeFilter = parseType((await props.searchParams).tur);
+  const params = await props.searchParams;
+  const typeFilter = parseType(params.tur);
+  const statusFilter = STATUS_FILTERS.find((s) => s.key === params.durum)?.key ?? "";
+  const showCalls = params.gorunum === "cagrilar";
   const supabase = await createClient();
 
-  const [{ data: counts }, { data: alerts }, { data: overview }, { data: board }, { data: openIncidents }] = await Promise.all([
+  const [{ data: counts }, { data: alerts }, { data: overview }, { data: board }, { data: openIncidents }, { data: rideData, error: rideError }, { data: driverData }] = await Promise.all([
     supabase.from("dashboard_counts").select("*").single(),
     supabase
       .from("alerts")
@@ -127,7 +153,15 @@ export default async function PanelPage(props: PageProps<"/panel">) {
       .select("id, buggy_id, type, description, status, buggy_unusable")
       .in("status", ["acik", "serviste"])
       .order("occurred_at"),
+    // Açık çağrıların tümü + son 30 gün (bugün kapatılanları bulmak için)
+    supabase.rpc("ride_board", { p_hours: 720 }),
+    showCalls ? supabase.rpc("assignable_drivers") : Promise.resolve({ data: null }),
   ]);
+
+  if (rideError) console.error("panel ride_board", rideError.code, rideError.message);
+  const rides = ((rideData ?? []) as BoardRide[]).map(toRideRow);
+  const rideGroups = groupRides(rides, dayRange(localDay())!);
+  const openRideCount = rideGroups.bekleyen.length + rideGroups.kabul.length;
 
   // Bu kullanıcının daha önce gördüğü uyarılar listeden çıkarılır
   const alertIds = (alerts ?? []).map((a) => a.id);
@@ -145,7 +179,10 @@ export default async function PanelPage(props: PageProps<"/panel">) {
   const faultsOf = (id: string) => faultsBy.get(id) ?? [];
 
   const list = ((overview ?? []) as Overview[]).filter((b) => !typeFilter || b.type === typeFilter);
-  const by = (s: Overview["status"]) => list.filter((b) => b.status === s);
+  const by = (s: Overview["status"]) =>
+    statusFilter && statusFilter !== s ? [] : list.filter((b) => b.status === s);
+  const countOf = (s: string) => (s ? list.filter((b) => b.status === s).length : list.length);
+  const shownCount = countOf(statusFilter);
 
   // Müsaitler: bilinen şarj yüzdesi yüksek olan üstte, bilgisi olmayanlar en altta
   const musait = by("musait").sort(
@@ -160,123 +197,178 @@ export default async function PanelPage(props: PageProps<"/panel">) {
   return (
     <>
       <Header profile={profile} />
-      <AutoRefresh seconds={60} />
+      <AutoRefresh seconds={showCalls ? 10 : 30} />
       <main id="icerik" className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-6">
-        <h1 className="sr-only">Buggy durumu</h1>
-        <StatusTiles counts={counts ?? {}} className="grid-cols-2 sm:grid-cols-4" />
+        <h1 className="sr-only">{showCalls ? "Çağrılar" : "Buggy durumu"}</h1>
+        <nav aria-label="Panel görünümü" className="grid grid-cols-2 gap-1 rounded-full bg-white p-1 shadow-sm">
+          <Link href="/panel" aria-current={showCalls ? undefined : "page"} className={`${chip(!showCalls)} justify-center`}>
+            Buggyler
+          </Link>
+          <Link
+            href="/panel?gorunum=cagrilar"
+            aria-current={showCalls ? "page" : undefined}
+            className={`${chip(showCalls)} justify-center`}
+          >
+            Çağrılar
+            {!rideError && (
+              <span className={`badge num ${openRideCount > 0 ? "bg-red-700 text-white" : "bg-slate-100 text-slate-700"}`}>
+                {openRideCount}
+                <span className="sr-only"> açık çağrı</span>
+              </span>
+            )}
+          </Link>
+        </nav>
 
-        {newAlerts.length > 0 && (
-          <section className="space-y-2">
-            <h2 className="eyebrow">
-              Yeni uyarılar <span className="num text-slate-400">({newAlerts.length})</span>
-            </h2>
-            <ul className="space-y-2">
-              {newAlerts.map((a) => (
-                <li
-                  key={a.id}
-                  className={`flex items-start justify-between gap-3 rounded-2xl border p-3.5 ${alertStyle[a.type] ?? ""}`}
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold">{a.message}</p>
-                    <p className="mt-0.5 text-xs font-medium">{formatDateTime(a.created_at)}</p>
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1.5">
-                    {a.trip_id && (a.type === "otomatik_kapanma" || a.type === "uzun_kullanim") && (
-                      <Link
-                        href={`/panel/gecmis?trip=${a.trip_id}`}
-                        className="btn btn-secondary btn-sm whitespace-nowrap"
-                      >
-                        Düzelt
-                      </Link>
-                    )}
-                    {a.type === "cagri_bekliyor" && (
-                      <Link
-                        href="/panel/cagrilar"
-                        className="btn btn-secondary btn-sm whitespace-nowrap"
-                      >
-                        Çağrılar
-                      </Link>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <AlertSeen ids={newAlerts.map((a) => a.id)} />
-          </section>
-        )}
+        {showCalls ? (
+          rideError ? (
+            <p role="alert" className="notice notice-warn">Çağrılar yüklenemedi. Sayfayı yenileyin.</p>
+          ) : (
+            <PanelCalls
+              groups={rideGroups}
+              current={parseRideList(params.liste)}
+              drivers={(driverData ?? []) as { id: string; full_name: string; buggy_code: string }[]}
+            />
+          )
+        ) : (
+          <>
+            <StatusTiles
+              counts={counts ?? {}}
+              className="grid-cols-2 sm:grid-cols-4"
+              hrefFor={(key) => panelHref(typeFilter, key)}
+            />
 
-        <TypeFilter basePath="/panel" current={typeFilter} />
+            {newAlerts.length > 0 && (
+              <section className="space-y-2">
+                <h2 className="eyebrow">
+                  Yeni uyarılar <span className="num text-slate-400">({newAlerts.length})</span>
+                </h2>
+                <ul className="space-y-2">
+                  {newAlerts.map((a) => (
+                    <li
+                      key={a.id}
+                      className={`flex items-start justify-between gap-3 rounded-2xl border p-3.5 ${alertStyle[a.type] ?? ""}`}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold">{a.message}</p>
+                        <p className="mt-0.5 text-xs font-medium">{formatDateTime(a.created_at)}</p>
+                      </div>
+                      <div className="flex shrink-0 flex-col items-end gap-1.5">
+                        {a.trip_id && (a.type === "otomatik_kapanma" || a.type === "uzun_kullanim") && (
+                          <Link
+                            href={`/panel/gecmis?trip=${a.trip_id}`}
+                            className="btn btn-secondary btn-sm whitespace-nowrap"
+                          >
+                            Düzelt
+                          </Link>
+                        )}
+                        {a.type === "cagri_bekliyor" && (
+                          <Link
+                            href="/panel?gorunum=cagrilar"
+                            className="btn btn-secondary btn-sm whitespace-nowrap"
+                          >
+                            Çağrılar
+                          </Link>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <AlertSeen ids={newAlerts.map((a) => a.id)} />
+              </section>
+            )}
 
-        <Section id="musait" title="Müsait (şarjı yüksek olan üstte)" count={musait.length}>
-          {musait.map((b) => (
-            <Card key={b.buggy_id} b={b} faults={faultsOf(b.buggy_id)}>
-              <p className={`num mt-1 text-sm ${batteryTone(boardById.get(b.buggy_id)?.battery_pct)}`}>
-                {batteryText(boardById.get(b.buggy_id))}
-              </p>
-              <BatteryMeter pct={boardById.get(b.buggy_id)?.battery_pct} className="mt-2" />
-            </Card>
-          ))}
-        </Section>
-
-        <Section id="kullanimda" title="Kullanımda" count={by("kullanimda").length}>
-          {by("kullanimda").map((b) => (
-            <Card key={b.buggy_id} b={b} faults={faultsOf(b.buggy_id)}>
-              <p className="mt-1 text-sm font-medium text-sky-800">{b.driver_name}</p>
-              {b.trip_started_at && (
-                <p className="text-sm text-slate-600">
-                  Alış: {formatDateTime(b.trip_started_at)} ({formatDuration(hoursSince(b.trip_started_at))})
-                </p>
-              )}
-            </Card>
-          ))}
-        </Section>
-
-        <Section id="sarjda" title="Şarjda (en uzun bekleyen üstte)" count={sarjda.length}>
-          {sarjda.map((b) => {
-            const h = b.charging_started_at ? hoursSince(b.charging_started_at) : 0;
-            const tone = h >= 12 ? "text-red-700" : h >= 8 ? "text-amber-700" : "text-slate-700";
-            return (
-              <Card key={b.buggy_id} b={b} faults={faultsOf(b.buggy_id)}>
-                <p className={`mt-1 text-sm font-semibold ${tone}`}>{formatDuration(h)}dir şarjda</p>
-                <p className="text-sm text-slate-600">Şarja konuldu: {formatDateTime(b.charging_started_at)}</p>
-                <p className="text-xs text-slate-500">
-                  Şarja takılırken: {boardById.get(b.buggy_id)?.battery_pct != null ? `%${boardById.get(b.buggy_id)?.battery_pct}` : "bilgi yok"}
-                </p>
-                <ActionForm action={stopCharging} className="mt-3 flex flex-wrap items-end gap-2 border-t border-slate-100 pt-3">
-                  <input type="hidden" name="buggy_id" value={b.buggy_id} />
-                  <label className="text-xs font-medium text-slate-600">
-                    Şarj yüzdesi
-                    <input
-                      name="sarj"
-                      type="number"
-                      inputMode="numeric"
-                      min={0}
-                      max={100}
-                      defaultValue={100}
-                      required
-                      className="input input-sm mt-0.5 block !w-20"
-                    />
-                  </label>
-                  <button
-                    type="submit"
-                    className="btn btn-warn btn-sm"
+            <div className="space-y-2">
+              <TypeFilter basePath="/panel" current={typeFilter} status={statusFilter} />
+              <nav aria-label="Buggy durumuna göre süz" className="flex flex-wrap gap-2">
+                {STATUS_FILTERS.map((s) => (
+                  <Link
+                    key={s.key || "tumu"}
+                    href={panelHref(typeFilter, s.key)}
+                    aria-current={s.key === statusFilter ? "true" : undefined}
+                    className={chip(s.key === statusFilter)}
                   >
-                    Şarjdan çıkar
-                  </button>
-                </ActionForm>
-              </Card>
-            );
-          })}
-        </Section>
+                    {s.label} <span className="num">({countOf(s.key)})</span>
+                  </Link>
+                ))}
+              </nav>
+            </div>
 
-        <Section id="arizali" title="Arızalı / kullanılamaz" count={by("arizali").length}>
-          {by("arizali").map((b) => (
-            <Card key={b.buggy_id} b={b} faults={faultsOf(b.buggy_id)} />
-          ))}
-        </Section>
+            <Section id="musait" title="Müsait (şarjı yüksek olan üstte)" count={musait.length}>
+              {musait.map((b) => (
+                <Card key={b.buggy_id} b={b} faults={faultsOf(b.buggy_id)}>
+                  <p className={`num mt-1 text-sm ${batteryTone(boardById.get(b.buggy_id)?.battery_pct)}`}>
+                    {batteryText(boardById.get(b.buggy_id))}
+                  </p>
+                  <BatteryMeter pct={boardById.get(b.buggy_id)?.battery_pct} className="mt-2" />
+                </Card>
+              ))}
+            </Section>
 
-        {list.length === 0 && (
-          <p className="empty">Henüz buggy tanımlı değil. Admin, Buggyler sayfasından ekleyebilir.</p>
+            <Section id="kullanimda" title="Kullanımda" count={by("kullanimda").length}>
+              {by("kullanimda").map((b) => (
+                <Card key={b.buggy_id} b={b} faults={faultsOf(b.buggy_id)}>
+                  <p className="mt-1 text-sm font-medium text-sky-800">{b.driver_name}</p>
+                  {b.trip_started_at && (
+                    <p className="text-sm text-slate-600">
+                      Alış: {formatDateTime(b.trip_started_at)} ({formatDuration(hoursSince(b.trip_started_at))})
+                    </p>
+                  )}
+                </Card>
+              ))}
+            </Section>
+
+            <Section id="sarjda" title="Şarjda (en uzun bekleyen üstte)" count={sarjda.length}>
+              {sarjda.map((b) => {
+                const h = b.charging_started_at ? hoursSince(b.charging_started_at) : 0;
+                const tone = h >= 12 ? "text-red-700" : h >= 8 ? "text-amber-700" : "text-slate-700";
+                return (
+                  <Card key={b.buggy_id} b={b} faults={faultsOf(b.buggy_id)}>
+                    <p className={`mt-1 text-sm font-semibold ${tone}`}>{formatDuration(h)}dir şarjda</p>
+                    <p className="text-sm text-slate-600">Şarja konuldu: {formatDateTime(b.charging_started_at)}</p>
+                    <p className="text-xs text-slate-500">
+                      Şarja takılırken: {boardById.get(b.buggy_id)?.battery_pct != null ? `%${boardById.get(b.buggy_id)?.battery_pct}` : "bilgi yok"}
+                    </p>
+                    <ActionForm action={stopCharging} className="mt-3 flex flex-wrap items-end gap-2 border-t border-slate-100 pt-3">
+                      <input type="hidden" name="buggy_id" value={b.buggy_id} />
+                      <label className="text-xs font-medium text-slate-600">
+                        Şarj yüzdesi
+                        <input
+                          name="sarj"
+                          type="number"
+                          inputMode="numeric"
+                          min={0}
+                          max={100}
+                          defaultValue={100}
+                          required
+                          className="input input-sm mt-0.5 block !w-20"
+                        />
+                      </label>
+                      <button
+                        type="submit"
+                        className="btn btn-warn btn-sm"
+                      >
+                        Şarjdan çıkar
+                      </button>
+                    </ActionForm>
+                  </Card>
+                );
+              })}
+            </Section>
+
+            <Section id="arizali" title="Arızalı / kullanılamaz" count={by("arizali").length}>
+              {by("arizali").map((b) => (
+                <Card key={b.buggy_id} b={b} faults={faultsOf(b.buggy_id)} />
+              ))}
+            </Section>
+
+            {shownCount === 0 && (
+              <p className="empty">
+                {(overview ?? []).length === 0
+                  ? "Henüz buggy tanımlı değil. Admin, Buggyler sayfasından ekleyebilir."
+                  : "Bu filtreye uyan buggy yok."}
+              </p>
+            )}
+          </>
         )}
       </main>
     </>

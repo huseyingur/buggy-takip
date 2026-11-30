@@ -20,6 +20,7 @@ export async function rideAction(_prev: RideActionState, formData: FormData): Pr
   const supabase = await createClient();
   const { error } = await supabase.rpc(OPS[op], { p_id: id });
   revalidatePath("/sofor");
+  revalidatePath("/panel");
   revalidatePath("/panel/cagrilar");
   revalidatePath("/cagri");
   return error ? { error: error.message } : undefined;
