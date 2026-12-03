@@ -1,15 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 
 export type LoginState = { error?: string } | undefined;
-
-// Giriş sonrası dönülecek adres: yalnızca site içi yollara izin verilir.
-function safeNext(raw: string): string {
-  if (!raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) return "/";
-  return raw;
-}
 
 // Şoförler "kullanıcı adı + PIN" ile girer. Arka planda kullanıcı adı
 // "kullanici@buggy.local" biçiminde sahte e-postaya çevrilir.
