@@ -20,6 +20,7 @@ type Overview = {
   type: string;
   status: "musait" | "kullanimda" | "sarjda" | "arizali";
   driver_name: string | null;
+  trip_id: string | null;
   trip_started_at: string | null;
   charging_started_at: string | null;
   open_incidents: number;
@@ -312,6 +313,14 @@ export default async function PanelPage(props: PageProps<"/panel">) {
                     <p className="text-sm text-slate-600">
                       Alış: {formatDateTime(b.trip_started_at)} ({formatDuration(hoursSince(b.trip_started_at))})
                     </p>
+                  )}
+                  {b.trip_id && (
+                    <div className="mt-3 border-t border-slate-100 pt-3">
+                      {/* Şoför bırakmayı unuttuysa: Geçmiş sayfasında kapatma formu açık gelir */}
+                      <Link href={`/panel/gecmis?trip=${b.trip_id}`} className="btn btn-warn btn-sm">
+                        Kullanımı bitir
+                      </Link>
+                    </div>
                   )}
                 </Card>
               ))}
