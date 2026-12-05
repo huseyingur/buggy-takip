@@ -138,7 +138,7 @@ export default async function PanelPage(props: PageProps<"/panel">) {
   const showCalls = params.gorunum === "cagrilar";
   const supabase = await createClient();
 
-  const [{ data: counts }, { data: alerts }, { data: overview }, { data: board }, { data: openIncidents }, { data: rideData, error: rideError }, { data: driverData }] = await Promise.all([
+  const [{ data: counts }, { data: alerts }, { data: overview }, { data: board }, { data: openIncidents }, { data: rideData, error: rideError }, { data: driverData }, { count: openAlertCount }] = await Promise.all([
     supabase.from("dashboard_counts").select("*").single(),
     supabase
       .from("alerts")
@@ -157,6 +157,7 @@ export default async function PanelPage(props: PageProps<"/panel">) {
     // Açık çağrıların tümü + son 30 gün (bugün kapatılanları bulmak için)
     supabase.rpc("ride_board", { p_hours: 720 }),
     showCalls ? supabase.rpc("assignable_drivers") : Promise.resolve({ data: null }),
+    supabase.from("alerts").select("id", { count: "exact", head: true }).is("resolved_at", null),
   ]);
 
   if (rideError) console.error("panel ride_board", rideError.code, rideError.message);
@@ -237,6 +238,15 @@ export default async function PanelPage(props: PageProps<"/panel">) {
               className="grid-cols-2 sm:grid-cols-4"
               hrefFor={(key) => panelHref(typeFilter, key)}
             />
+
+            {(openAlertCount ?? 0) > 0 && (
+              <p className="text-sm">
+                <Link href="/panel/uyarilar" className="font-semibold text-sky-700 underline">
+                  Tüm açık uyarılar ({openAlertCount})
+                </Link>
+                <span className="text-slate-500"> · çözülenleri buradan kapatın</span>
+              </p>
+            )}
 
             {newAlerts.length > 0 && (
               <section className="space-y-2">

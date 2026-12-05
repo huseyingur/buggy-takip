@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { checkWrite, INVALID_INPUT, logWriteError, type ActionResult } from "@/lib/action-result";
+import { checkWrite, INVALID_INPUT, logWriteError, saveFailed, type ActionResult } from "@/lib/action-result";
+import { parseAlertType } from "@/lib/alerts";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -35,6 +36,25 @@ export async function resolveAlert(formData: FormData): Promise<void> {
   if (error) logWriteError("resolveAlert", error);
 
   revalidatePath("/panel");
+  revalidatePath("/panel/uyarilar");
+}
+
+// Bir türdeki tüm açık uyarıları "çözüldü" olarak işaretler.
+export async function resolveAlertsOfType(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
+  const me = await requireRole(["admin", "supervisor"]);
+  const type = parseAlertType(formData.get("type"));
+  if (!type) return { error: INVALID_INPUT };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("alerts")
+    .update({ resolved_at: new Date().toISOString(), resolved_by: me.id })
+    .eq("type", type)
+    .is("resolved_at", null);
+  if (error) return saveFailed("resolveAlertsOfType", error);
+
+  revalidatePath("/panel");
+  revalidatePath("/panel/uyarilar");
 }
 
 // Buggy'yi şarjdan çıkarılmış olarak işaretler (çıkış anındaki şarj yüzdesiyle).
