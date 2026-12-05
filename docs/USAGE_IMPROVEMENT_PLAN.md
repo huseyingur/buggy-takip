@@ -2,7 +2,7 @@
 
 Source: usage analysis of 26 Nov – 5 Dec 2026 (project doc `buggy-takip-kullanim-analizi-2026-12-05`). Read-only queries on the live database, plus a read of the code on `development` and the live definitions of `start_trip`, `end_trip`, `stop_charging`, `generate_alerts`.
 
-**Status: plan only. Nothing is implemented.** 🔒 = needs the owner's approval before it is done (see `AGENTS.md`). Every work package is its own branch from `development` and its own pull request into `development`.
+**Status: owner decisions received on 5 Dec 2026 (see "Decisions"). Wave A is being implemented on separate branches; Wave B exists only as SQL files in the repository and is not applied to the database.** 🔒 = needs the owner's approval before it is done (see `AGENTS.md`). Every work package is its own branch from `development` and its own pull request into `development`.
 
 ## What the data says (short)
 
@@ -26,19 +26,19 @@ Effort: S under 2 h · M half to one day · L more than one day (estimates).
 | # | Package | Change | Files (expected) | Cx |
 |---|---|---|---|---|
 | U1 | **Usage and data-quality page** `/panel/kullanim` (staff only, read-only) | Per user: last record, 7-day counts, share of own trips closed by themselves, photos. Per buggy: last trip, days idle. Lists: trips closed without end km, finished charges without %, incidents older than 7 days, open alerts by type, accounts with no records. Each row links to the existing `/panel/gecmis` fix form. RLS already lets staff read `trips`, `profiles`, `charging_sessions`, `alerts`, `incidents` | `app/panel/kullanim/page.tsx`, `lib/usage-report.ts`, `components/nav-links.tsx` | M |
-| U2 | **Km plausibility confirmation** | In `startTrip` and `endTrip` (server actions): read the buggy's last end km. If start is more than N km above it, or end minus start is more than M km, return a confirm step ("Km doğru mu?") instead of saving. Soft warning when km per battery-percent is far outside the fleet range (observed 0.6–1.2). Pure functions, unit-tested. Proposed N = 50, M = 100 (observed legitimate maximum 76 km in one trip) | `lib/plausibility.ts`, `app/sofor/actions.ts`, `app/sofor/forms.tsx`, `tests/` | M |
-| U3 | **Forgotten-trip reminder** | On `/sofor`, banner when the driver's open trip is older than 8 h ("Kullanımınız X saattir açık. Bıraktınız mı?") with a link to the end form. On `/sofor/al/[id]` when the buggy is "kullanımda", show since when it has been held | `app/sofor/page.tsx`, `app/sofor/al/[id]/page.tsx` | S |
+| U2 | ~~Km plausibility confirmation~~ | **Dropped by the owner (5 Dec 2026).** No km thresholds or confirmation step | – | – |
+| U3 | **Forgotten-trip reminder** | On `/sofor`, banner when the driver's own open trip is older than 8 h ("Kullanımınız X saattir açık. Bıraktınız mı?") with a link to the end form. (Showing who holds a buggy and since when on the take page needs a change to `buggy_board()`, because RLS hides other drivers' trips: moved to Wave B as part of U5.) | `app/sofor/page.tsx`, `lib/stale-trip.ts`, `tests/` | S |
 | U4 | **Alert clean-up for supervisors** | "Çözüldü" for a whole alert type at once, and a count per type on the panel. Uses the existing `resolveAlert` update (RLS allows staff update). No change to alert generation | `app/panel/actions.ts`, `app/panel/page.tsx` | S |
 
 ### Wave B: database changes 🔒 (each needs: backup, R05 schema in Git first, owner approval, SQL file plus rollback file as in `schema-adim16-*.sql`)
 
 | # | Package | Change | Cx |
 |---|---|---|---|
-| U5 | **Inherit end values on take-over** | In `start_trip`, when an old trip on the same buggy is auto-closed, set its `end_km = p_start_km`, `end_battery_pct = p_start_battery` (the buggy has not moved between the two drivers). Also set `charging_sessions.ended_battery_pct = p_start_battery` when a charge is closed by a take-over. `close_reason = 'yeni_surucu'` stays, so these rows remain identifiable as inferred. Update the alert text ("Bitiş km ve şarj bilgisi eksik"). **Decision for the owner:** unrecorded km driven in between is attributed to the previous driver | S |
+| U5 | **Inherit end values on take-over** | In `start_trip`, when an old trip on the same buggy is auto-closed, set its `end_km = p_start_km`, `end_battery_pct = p_start_battery` (the buggy has not moved between the two drivers). Also set `charging_sessions.ended_battery_pct = p_start_battery` when a charge is closed by a take-over. `close_reason = 'yeni_surucu'` stays, so these rows remain identifiable as inferred. Update the alert text ("Bitiş km ve şarj bilgisi eksik"). **Approved:** unrecorded km driven in between is attributed to the previous driver. Also extend `buggy_board()` with the holder's name and `started_at` so the take page can show who holds a buggy and since when | S |
 | U6 | **"Şarja tak" without a trip** | New function `start_charging(p_buggy_id, p_battery)`: role guard with `coalesce(app_role() in (...), false)`, closes any open trip on that buggy (as in U5), opens a charging session, `search_path` set, `anon` and public execute revoked. Button on the buggy card for drivers and staff. Keeps "one open trip and one open charge per buggy" | M |
-| U7 | **Alert logic** | `uzun_sarj` threshold from 12 h to about 30 h (cron call `generate_alerts(12, 30)`), or a rule based on "charge reported done but not taken for 24 h". Auto-resolve alerts when the cause ends (trip closed, charge ended, incident closed, call finished) | S–M |
-| U8 | **Last seen** (optional) | `profiles.last_seen_at`, function `touch_last_seen()` (at most once per 10 min), small client heartbeat. Touches no auth code. U1 already covers most needs from existing records, so decide after U1 | M |
-| U9 | **Km upper bound in the database** (roadmap R10) | Server-side limit on km jump in `start_trip`/`end_trip`, so a client that skips U2 cannot write 1,102 km | S |
+| U7 | **Alert lifecycle** | **Threshold stays at 12 h** (owner decision): `generate_alerts(12, 12)` is not changed. Only addition: auto-resolve alerts when the cause ends (trip closed, charge ended, incident closed, call finished), so the list does not fill with stale items. U4 is the manual clean-up in the meantime | S |
+| U8 | **Last seen** (approved) | `profiles.last_seen_at`, function `touch_last_seen()` (at most once per 10 min), small client heartbeat. Touches no auth code. U1 reads existing records and works without it; U8 adds true "last opened the app" data | M |
+| U9 | ~~Km upper bound in the database (R10)~~ | **Dropped by the owner (5 Dec 2026).** | – |
 
 ### Wave C: process (no code)
 
@@ -50,22 +50,23 @@ Effort: S under 2 h · M half to one day · L more than one day (estimates).
 
 ## Suggested order
 
-1. Owner decisions (below), backup (R04), schema in Git (R05).
-2. U3, U4 (small, visible), then U1, U2.
-3. U5 and U7 (largest data-quality gain for the least code), then U6, U9.
-4. U8 only if U1 is not enough.
+1. Wave A: U3, U4, U1 (separate branches, pull requests into `development`).
+2. Backup (R04) and schema in Git (R05), then Wave B in one reviewed SQL file set: U5, U7 auto-resolve, U6, U8.
+3. Wave C item 1 (test-data clean-up) after the backup.
 
-## Decisions needed from the owner
+## Decisions (5 Dec 2026)
 
-1. U2 thresholds: confirm above 50 km start gap and 100 km per trip?
-2. U5: accept attributing in-between km to the previous driver?
-3. U7: charge alert after 30 h (or a different rule)?
-4. Wave C item 1: approve the test-data clean-up SQL?
-5. U8: wanted, or wait for U1?
+| # | Question | Answer |
+|---|---|---|
+| 1 | U2 thresholds | No km thresholds. U2 and U9 dropped |
+| 2 | U5: attribute in-between km to the previous driver | Yes |
+| 3 | U7: charge alert threshold | Stays at 12 h |
+| 4 | Test-data clean-up SQL | Approved. Run only after a backup; the SQL is in the repository, not executed |
+| 5 | U8 last seen | Yes. No km limit |
 
 ## Verification plan
 
-Per `AGENTS.md`: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:smoke`, `npm audit`. Pure logic (U2 thresholds, U1 aggregation) gets unit tests. SQL changes (U5–U9) cannot be tested until a non-production database exists (R15): report them as **not tested** and rehearse on a copy or branch database first. Report each item as implemented / tested / partially tested / not tested / needs manual setup.
+Per `AGENTS.md`: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:smoke`, `npm audit`. Pure logic (U3 age check, U1 aggregation) gets unit tests. SQL changes (U5–U8) cannot be tested until a non-production database exists (R15): report them as **not tested** and rehearse on a copy or branch database first. Report each item as implemented / tested / partially tested / not tested / needs manual setup.
 
 ## Targets for the next 10 days
 
@@ -81,5 +82,4 @@ Per `AGENTS.md`: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm
 ## Risks
 
 - U5 makes a guess (no one drove in between). The `yeni_surucu` marker and the existing `fixTrip` correction keep it visible and correctable.
-- U2 adds friction at hand-over; thresholds come from 10 days of data and should be reviewed after the next 10 days.
-- U6 and U7 touch `SECURITY DEFINER` functions: follow the NULL-safe guard pattern and the grants of `schema-adim16-guvenlik.sql`.
+- U6, U7 and U8 touch `SECURITY DEFINER` functions: follow the NULL-safe guard pattern and the grants of `schema-adim16-guvenlik.sql`.
