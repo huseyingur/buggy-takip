@@ -10,6 +10,7 @@ import { TypeFilter, parseType } from "@/components/type-filter";
 import { requireRole } from "@/lib/auth";
 import { BUGGY_TYPE_LABEL } from "@/lib/checklist";
 import { batteryTone, formatDateTime, formatDuration, hoursSince, TIME_ZONE } from "@/lib/format";
+import { isStaleTrip } from "@/lib/stale-trip";
 import { createClient } from "@/lib/supabase/server";
 import { stopChargingByDriver } from "./actions";
 import { EndTripForm } from "./forms";
@@ -125,6 +126,13 @@ export default async function SoforPage(props: PageProps<"/sofor">) {
                 Başlangıç: {openTrip.start_km} km, %{openTrip.start_battery_pct}
               </p>
             </section>
+
+            {isStaleTrip(openTrip.started_at) && (
+              <p role="status" className="notice notice-warn">
+                Bu kullanım uzun süredir açık görünüyor ({formatDuration(hoursSince(openTrip.started_at))}).
+                Buggy&apos;yi bıraktıysanız aşağıdaki formu doldurup kaydı kapatın.
+              </p>
+            )}
 
             {profile.role === "driver" && <RideSection userId={profile.id} />}
 
